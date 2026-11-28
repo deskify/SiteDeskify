@@ -119,6 +119,35 @@
     * { transition: none !important; }
   }
 
+  .upcoming, .event {
+    margin: 0 0 28px; padding: 18px 20px;
+    border: 1px solid var(--line); border-radius: 16px; background: var(--surface);
+  }
+  .event { margin: 0 0 52px; }
+  .upcoming .kicker, .event .kicker { color: var(--accent); font-size: 14px; font-weight: 600; letter-spacing: .02em; text-transform: uppercase; }
+  .upcoming .title { font-size: 20px; font-weight: 600; margin: 2px 0 0; }
+  .upcoming .note, .event .sub, .event .count { color: var(--muted); margin: 4px 0 0; }
+  .countdown { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 14px; }
+  .cd-cell { min-width: 68px; padding: 8px 10px; text-align: center; border: 1px solid var(--line); border-radius: 12px; background: var(--bg); }
+  .cd-cell b { display: block; font-size: 28px; line-height: 1.15; font-weight: 600; font-variant-numeric: tabular-nums; }
+  .cd-cell span { font-size: 13px; color: var(--muted); }
+  .cd-done { margin: 14px 0 0; font-weight: 600; }
+  .upcoming .when { margin: 12px 0 0; color: var(--muted); font-size: 15px; }
+  .event h2 { font-size: 24px; margin: 2px 0 0; }
+  .event .desc { margin: 12px 0 0; }
+  .event .body { margin: 14px 0 0; white-space: pre-line; }
+  .event .count { font-weight: 600; color: var(--ink); }
+  .event .btn { margin-top: 16px; }
+  .viewer { margin: 16px 0 0; outline-offset: 4px; }
+  .viewer .stage { position: relative; }
+  .viewer img {
+    width: 100%; max-height: 460px; object-fit: contain; display: block;
+    border-radius: 12px; border: 1px solid var(--line); background: var(--bg); cursor: pointer;
+  }
+  .viewer .bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 10px; }
+  .viewer .pos { color: var(--muted); font-size: 15px; font-variant-numeric: tabular-nums; }
+  .viewer .chip:disabled { opacity: .4; cursor: default; }
+  .viewer figcaption { margin-top: 6px; color: var(--muted); font-size: 15px; text-align: center; }
   .topbar { position: absolute; top: 20px; right: 28px; display: flex; gap: 10px; align-items: center; }
   .chip {
     font: inherit; font-size: 15px; font-weight: 500; color: var(--ink);
@@ -158,7 +187,7 @@
 <dialog id="about"></dialog>
 
 <script>
-/* Весь контент берётся из releases.json — код страницы менять не нужно.
+/* Весь контент берётся из releases.json и board.json (репозиторий магазина) — код страницы менять не нужно.
    Тексты можно писать строкой или так: {"ru": "...", "en": "..."} */
 const UI = {
   ru: {
@@ -166,6 +195,9 @@ const UI = {
     download: "Скачать", whatsNew: "Что нового в", older: "Предыдущие версии",
     about: "О продукте", close: "Закрыть", platform: "Платформа", latest: "Последняя версия",
     alt: "Окно", locale: "ru-RU", flag: "🇷🇺", switchTo: "Switch to English",
+    soon: "Скоро", version: "Версия", releasing: "Выход", soonText: "Выход вот-вот состоится",
+    units: { d: "дн", h: "ч", m: "мин", s: "сек" }, event: "Событие", more: "Подробнее", prev: "Назад", next: "Вперёд",
+    daysTo: (n) => "До события: " + n + " дн.", eventToday: "Событие сегодня!", daysAgo: (n) => "Прошло: " + n + " дн.",
     empty: "Версий пока нет. Добавьте первую в releases.json.",
     error: "Не удалось загрузить releases.json. Если вы открыли index.html двойным щелчком, запустите сайт через сервер: python -m http.server"
   },
@@ -174,12 +206,18 @@ const UI = {
     download: "Download", whatsNew: "What’s new in", older: "Previous versions",
     about: "About", close: "Close", platform: "Platform", latest: "Latest version",
     alt: "Window of", locale: "en-US", flag: "🇬🇧", switchTo: "Переключить на русский",
+    soon: "Coming soon", version: "Version", releasing: "Release", soonText: "Releasing any moment now",
+    units: { d: "d", h: "h", m: "min", s: "s" }, event: "Event", more: "Learn more", prev: "Previous", next: "Next",
+    daysTo: (n) => "Days until the event: " + n, eventToday: "The event is today!", daysAgo: (n) => "Days since the event: " + n,
     empty: "No releases yet. Add the first one to releases.json.",
     error: "Could not load releases.json. If you opened index.html by double-clicking it, serve the site instead: python -m http.server"
   }
 };
 
 let DATA = null;
+let EVENT = null;
+/* Событие общее с приложением: board.json лежит в репозитории магазина, относительные ссылки в нём считаются от него */
+const BOARD_URL = "https://raw.githubusercontent.com/deskify/Plugins/main/board.json";
 let lang = "ru";
 try {
   lang = localStorage.getItem("lang") || ((navigator.language || "").toLowerCase().startsWith("ru") ? "ru" : "en");
@@ -208,6 +246,141 @@ function formatDate(s) {
   if (!s) return "";
   const d = new Date(s);
   return isNaN(d) ? s : d.toLocaleDateString(L().locale, { day: "numeric", month: "long", year: "numeric" });
+}
+
+/* ---- безопасные ссылки: только https (и http на localhost для проверки), всё остальное отбрасывается ---- */
+function safeUrl(u, base) {
+  if (typeof u !== "string" || !u.trim()) return "";
+  try {
+    const x = new URL(u.trim(), base || document.baseURI);
+    const local = x.protocol === "http:" && ["localhost", "127.0.0.1"].includes(x.hostname);
+    return (x.protocol === "https:" || local) ? x.href : "";
+  } catch (e) { return ""; }
+}
+/* "2026-12-20" -> местная полночь; "2026-12-20T18:00:00+03:00" -> как есть */
+function parseAt(s) {
+  if (typeof s !== "string") return null;
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s.trim());
+  const d = m ? new Date(+m[1], +m[2] - 1, +m[3]) : new Date(s);
+  return isNaN(d) ? null : d;
+}
+const pad = (n) => String(n).padStart(2, "0");
+function isoToday() { const d = new Date(); return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()); }
+
+let tick = null;
+function stopTick() { if (tick) { clearInterval(tick); tick = null; } }
+
+/* Таймер до новой версии. Настраивается в releases.json:
+   "upcoming": { "version": "2.0.0", "at": "2026-12-20T18:00:00+03:00", "title": {...}, "note": {...} }
+   Пропадает сам, когда версия появляется в списке релизов, или если поставить "active": false. */
+function renderUpcoming(u, releases, updaters) {
+  if (!u || typeof u !== "object" || u.active === false) return null;
+  const at = parseAt(u.at);
+  if (!at) return null;
+  if (u.version && releases.some((r) => compareVersions(r.version, u.version) <= 0)) return null;
+  const box = el("section", "upcoming");
+  box.append(el("div", "kicker", L().soon));
+  box.append(el("p", "title", t(u.title) || (L().version + (u.version ? " " + u.version : ""))));
+  const note = t(u.note);
+  if (note) box.append(el("p", "note", note));
+  const cd = el("div", "countdown");
+  cd.setAttribute("role", "timer");
+  cd.setAttribute("aria-live", "off");
+  box.append(cd);
+  box.append(el("p", "when", L().releasing + ": " + at.toLocaleString(L().locale, { day: "numeric", month: "long", year: "numeric", hour: "2-digit", minute: "2-digit" })));
+  const update = () => {
+    let left = Math.floor((at - Date.now()) / 1000);
+    cd.textContent = "";
+    if (left <= 0) { cd.append(el("p", "cd-done", L().soonText)); return false; }
+    const parts = [["d", Math.floor(left / 86400)], ["h", Math.floor(left % 86400 / 3600)], ["m", Math.floor(left % 3600 / 60)], ["s", left % 60]];
+    parts.forEach(([k, v]) => {
+      const c = el("div", "cd-cell");
+      c.append(el("b", null, k === "d" ? String(v) : pad(v)), el("span", null, L().units[k]));
+      cd.append(c);
+    });
+    return true;
+  };
+  if (update()) updaters.push(update);
+  return box;
+}
+
+/* Фото листаются только вручную: кнопки, стрелки, клик по краям */
+function renderViewer(photos) {
+  const fig = el("figure", "viewer");
+  fig.tabIndex = 0;
+  const img = el("img");
+  const cap = el("figcaption");
+  const prev = el("button", "chip", "◀"), next = el("button", "chip", "▶"), pos = el("span", "pos");
+  prev.type = next.type = "button";
+  prev.setAttribute("aria-label", L().prev);
+  next.setAttribute("aria-label", L().next);
+  let i = 0;
+  const show = () => {
+    img.src = photos[i].url;
+    img.alt = photos[i].caption || "";
+    cap.textContent = photos[i].caption;
+    cap.hidden = !photos[i].caption;
+    pos.textContent = (i + 1) + " / " + photos.length;
+    prev.disabled = i === 0;
+    next.disabled = i === photos.length - 1;
+  };
+  const go = (d) => { const n = Math.max(0, Math.min(photos.length - 1, i + d)); if (n !== i) { i = n; show(); } };
+  prev.addEventListener("click", () => go(-1));
+  next.addEventListener("click", () => go(1));
+  img.addEventListener("click", (e) => {
+    const r = img.getBoundingClientRect(), x = (e.clientX - r.left) / (r.width || 1);
+    if (x < 0.3) go(-1); else if (x > 0.7) go(1);
+  });
+  fig.addEventListener("keydown", (e) => {
+    if (e.key === "ArrowLeft") { go(-1); e.preventDefault(); }
+    else if (e.key === "ArrowRight") { go(1); e.preventDefault(); }
+  });
+  const bar = el("div", "bar");
+  bar.append(prev, pos, next);
+  if (photos.length < 2) { prev.hidden = next.hidden = true; }
+  const stage = el("div", "stage");
+  stage.append(img);
+  fig.append(stage, bar, cap);
+  show();
+  return fig;
+}
+
+/* Событие из board.json (формат тот же, что у доски в приложении). Весь текст — только textContent. */
+function renderEvent(ev) {
+  if (!ev || typeof ev !== "object" || ev.active === false) return null;
+  const today = isoToday();
+  if (typeof ev.starts === "string" && ev.starts && today < ev.starts.slice(0, 10)) return null;
+  if (typeof ev.ends === "string" && ev.ends && today > ev.ends.slice(0, 10)) return null;
+  const title = t(ev.title);
+  if (!title && !t(ev.text)) return null;
+  const box = el("section", "event");
+  box.append(el("div", "kicker", L().event));
+  if (title) box.append(el("h2", null, title));
+  const sub = t(ev.subtitle);
+  if (sub) box.append(el("p", "sub", sub));
+  const m = typeof ev.date === "string" ? /^(\d{4})-(\d{2})-(\d{2})/.exec(ev.date) : null;
+  if (m) {
+    const now = new Date(), mid = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    const days = Math.round((new Date(+m[1], +m[2] - 1, +m[3]) - mid) / 86400000);
+    box.append(el("p", "count", days > 0 ? L().daysTo(days) : days === 0 ? L().eventToday : L().daysAgo(-days)));
+  }
+  const desc = t(ev.description);
+  if (desc) box.append(el("p", "desc", desc));
+  const photos = (Array.isArray(ev.photos) ? ev.photos : [])
+    .map((p) => ({ url: safeUrl(typeof p === "string" ? p : p && p.url, BOARD_URL), caption: p && typeof p === "object" ? t(p.caption) : "" }))
+    .filter((p) => p.url).slice(0, 30);
+  if (photos.length) box.append(renderViewer(photos));
+  const body = t(ev.text);
+  if (body) box.append(el("p", "body", body));
+  const link = ev.link && typeof ev.link === "object" ? safeUrl(ev.link.url, BOARD_URL) : "";
+  if (link) {
+    const a = el("a", "btn", t(ev.link.text) || L().more);
+    a.href = link;
+    a.target = "_blank";
+    a.rel = "noopener noreferrer";
+    box.append(a);
+  }
+  return box;
 }
 
 function renderChanges(list) {
@@ -245,6 +418,7 @@ function render() {
   const releases = (data.releases || []).slice().sort((a, b) => compareVersions(a.version, b.version));
   const app = $("app");
   app.textContent = "";
+  stopTick();
 
   document.documentElement.lang = lang;
   document.title = product.name || "Deskify Workspace";
@@ -271,6 +445,11 @@ function render() {
   app.append(el("h1", null, product.name || ""));
   if (product.tagline) app.append(el("p", "tagline", t(product.tagline)));
 
+  const updaters = [];
+  const up = renderUpcoming(data.upcoming, releases, updaters);
+  if (up) app.append(up);
+  if (updaters.length) tick = setInterval(() => { if (!updaters.every((f) => f())) stopTick(); }, 1000);
+
   const actions = el("div", "actions");
   const btn = el("a", "btn", L().download + " " + latest.version);
   btn.href = latest.download;
@@ -279,6 +458,9 @@ function render() {
   const meta = [product.platform, latest.size].filter(Boolean).join(", ");
   if (meta) actions.append(el("span", "meta", meta));
   app.append(actions);
+
+  const evBox = renderEvent(EVENT);
+  if (evBox) app.append(evBox);
 
   const head = el("div", "release-head");
   head.append(el("h2", null, L().whatsNew + " " + latest.version));
@@ -313,8 +495,12 @@ $("lang-btn").addEventListener("click", () => {
 $("about-btn").addEventListener("click", () => { if (DATA) $("about").showModal(); });
 $("about").addEventListener("click", (ev) => { if (ev.target === $("about")) $("about").close(); });
 
-fetch("releases.json", { cache: "no-cache" })
-  .then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); })
+const getJson = (url) => fetch(url, { cache: "no-cache" }).then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); });
+
+/* board.json необязателен: нет файла или он испорчен — страница просто без блока события */
+getJson(BOARD_URL).then((e) => { EVENT = e; if (DATA) render(); }).catch(() => {});
+
+getJson("releases.json")
   .then((d) => { DATA = d; render(); })
   .catch(() => {
     $("about-btn").textContent = L().about;
