@@ -1,40 +1,16 @@
 {
-  "id": "2627newyear",
+  "id": "2026-12-spring-fest",
   "active": true,
-  "title": {
-    "ru": "С новым годом!",
-    "en": "Happy New Year!"
-  },
-  "subtitle": {
-    "ru": "Знакомьтесь с доской событий",
-    "en": "Meet the events board"
-  },
-  "description": {
-    "ru": "на этой доске можно смотреть недавние события",
-    "en": "On this board you can view recent events"
-  },
-  "text": {
-    "ru": "С новым годом!",
-    "en": "Happy New Year!"
-  },
+  "title": {"ru": "Новогодняя встреча", "en": "New Year meetup"},
+  "subtitle": {"ru": "Онлайн, 31 декабря", "en": "Online, December 31"},
+  "description": {"ru": "Подводим итоги года и показываем, что будет в 2.0.", "en": "We look back at the year and show what 2.0 brings."},
+  "text": {"ru": "Программа:\n1) итоги года\n2) что нового в 2.0\n3) вопросы и ответы", "en": "Agenda:\n1) the year in review\n2) what's new in 2.0\n3) Q&A"},
   "date": "2026-12-31",
-  "starts": "2026-11-25",
-  "ends": "2027-01-31",
+  "starts": "2026-11-01",
+  "ends": "2027-01-10",
   "photos": [
-    {
-      "url": "i.jpg",
-      "caption": {
-        "ru": "",
-        "en": ""
-      }
-    }
+    {"url": "i.jpg", "caption": {"ru": "Прошлый год", "en": "Last year"}},
   ],
-  "music": {
-    "url": "https://github.com/deskify/SiteDeskify/blob/main/J.mp3",
-    "title": {
-      "ru": "Jingle Bells",
-      "en": "Jingle Bells"
-    },
-    "loop": true
-  }
+  "music": {"url": "J.mp3", "title": {"ru": "Тема встречи", "en": "Meetup theme"}, "loop": true},
+  "link": {"url": "https://deskify.github.io/SiteDeskify/", "text": {"ru": "Подробнее на сайте", "en": "More on the site"}}
 }
