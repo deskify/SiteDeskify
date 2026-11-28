@@ -1,0 +1,34 @@
+{
+  "id": "2627newyear",
+  "active": true,
+  "date": "2026-12-31",
+  "starts": "2026-11-25",
+  "ends": "2027-01-31",
+  "title": {
+    "ru": "С новым годом!",
+    "en": "Happy New Year!"
+  },
+  "subtitle": {
+    "ru": "Знакомьтесь с доской событий",
+    "en": "Meet the events board"
+  },
+  "description": {
+    "ru": "на этой доске можно смотреть недавние события",
+    "en": "на этой доске можно смотреть недавние события"
+  },
+  "text": {
+    "ru": "С новым годом!",
+    "en": "Happy New Year!"
+  },
+  "photos": [
+    "i.jpg"
+  ],
+  "music": {
+    "url": "J.mp3",
+    "title": {
+      "ru": "Jingle Bells",
+      "en": "Jingle Bells"
+    },
+    "loop": true
+  }
+}
