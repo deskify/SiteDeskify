@@ -1,9 +1,6 @@
 {
   "id": "2627newyear",
   "active": true,
-  "date": "2026-12-31",
-  "starts": "2026-11-25",
-  "ends": "2027-01-31",
   "title": {
     "ru": "С новым годом!",
     "en": "Happy New Year!"
@@ -14,14 +11,23 @@
   },
   "description": {
     "ru": "на этой доске можно смотреть недавние события",
-    "en": "на этой доске можно смотреть недавние события"
+    "en": "On this board you can view recent events"
   },
   "text": {
     "ru": "С новым годом!",
     "en": "Happy New Year!"
   },
+  "date": "2026-12-31",
+  "starts": "2026-11-25",
+  "ends": "2027-01-31",
   "photos": [
-    "i.jpg"
+    {
+      "url": "i.jpg",
+      "caption": {
+        "ru": "",
+        "en": ""
+      }
+    }
   ],
   "music": {
     "url": "J.mp3",
