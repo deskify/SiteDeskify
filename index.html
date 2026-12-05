@@ -191,814 +191,6 @@
 .release-comments h3{font-size:16px;margin:0 0 8px}
 .release-comments-list{margin:0 0 10px}
 .release-comment-form{display:grid;gap:8px;margin-top:12px}
-.release-comment-form textarea{width:100%;min-height:76px;resize:vertical;padding:10px 12px;border:1px solid var(--line);border-radius:9px;background:var(--bg);color:var(--ink);font:inherit}
-.release-comment-form button,.comment-delete{justify-self:start;border:1px solid var(--line);border-radius:8px;padding:7px 11px;background:var(--surface);color:var(--ink);font:inherit;font-size:13px;cursor:pointer}
-.release-comment-form button{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
-.comment-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
-.comment-delete{margin-left:auto;color:#c04444}
-.release-comment-status{font-size:13px;color:var(--muted);min-height:1em}
-@media(max-width:600px){.hub-grid{grid-template-columns:1fr}#deskify-hub{padding:0 16px}}
-</style>
-
-<style>
-
-/* Visual fixes: responsive layout, safe sizing and consistent controls */
-html { min-width: 320px; scroll-behavior: smooth; }
-body { min-width: 320px; overflow-x: hidden; }
-img, svg, video, canvas { max-width: 100%; }
-button, input, textarea, select { max-width: 100%; }
-button { -webkit-tap-highlight-color: transparent; }
-.brand { z-index: 5; max-width: calc(100vw - 220px); }
-.brand span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.topbar { z-index: 6; }
-main { min-width: 0; }
-#app, #deskify-hub, .hub-panel, .hub-card { min-width: 0; }
-#deskify-hub { width: 100%; }
-.hub-nav button, .hub-btn { min-height: 42px; line-height: 1.35; }
-.hub-nav button { white-space: normal; }
-.hub-field { min-width: 0; }
-.hub-field input, .hub-field textarea, .hub-field select {
-  min-width: 0; max-width: 100%; box-sizing: border-box;
-}
-.hub-field textarea { resize: vertical; }
-.hub-panel h2, .hub-panel h3 { overflow-wrap: anywhere; }
-.hub-actions > * { min-width: 0; }
-.hub-status, .hub-comment, .hub-card { overflow-wrap: anywhere; }
-.changes li { min-width: 0; }
-.changes li > * { min-width: 0; }
-.changes li > :last-child { overflow-wrap: anywhere; }
-summary { min-width: 0; }
-summary .v, summary .date { overflow-wrap: anywhere; }
-summary .dl { flex: 0 0 auto; }
-dialog { max-height: min(85vh, 760px); overflow-y: auto; }
-@media (max-width: 700px) {
-  main { padding-left: 20px; padding-right: 20px; }
-  #deskify-hub { padding-left: 20px; padding-right: 20px; }
-  .hub-panel { padding: 16px; }
-  .hub-nav { gap: 7px; }
-  .hub-nav button { flex: 1 1 auto; }
-}
-@media (max-width: 560px) {
-  .brand { top: 14px; left: 16px; max-width: calc(100vw - 32px); }
-  .topbar { top: 66px; left: 16px; right: 16px; justify-content: flex-end; }
-  main { padding: 126px 16px 64px; }
-  #deskify-hub { margin: 32px auto 56px; padding: 0 16px; }
-  h1 { font-size: clamp(28px, 8vw, 34px); overflow-wrap: anywhere; }
-  .tagline { font-size: 17px; }
-  .actions { gap: 12px; margin-bottom: 38px; }
-  .btn { padding: 12px 18px; }
-  .changes li { gap: 10px; }
-  .tag { flex-basis: 76px; font-size: 13px; }
-  .release-head { gap: 6px 10px; }
-  summary { flex-wrap: wrap; gap: 6px 10px; }
-  summary .dl { margin-left: auto; }
-  .event, .upcoming { padding: 16px; }
-  .cd-cell { min-width: 58px; flex: 1 1 58px; }
-  .cd-cell b { font-size: 24px; }
-  .hub-grid { grid-template-columns: minmax(0, 1fr); }
-  .hub-nav { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .hub-nav button { min-width: 0; padding: 9px 10px; font-size: 14px; }
-  .hub-actions { align-items: stretch; }
-  .hub-actions .hub-btn { flex: 1 1 auto; }
-  .hub-panel { padding: 14px; }
-  .hub-field input, .hub-field textarea, .hub-field select { font-size: 16px; }
-  dialog { width: calc(100% - 24px); max-height: 88vh; padding: 20px; }
-}
-@media (max-width: 360px) {
-  .hub-nav { grid-template-columns: 1fr; }
-  .changes li { display: block; }
-  .tag { display: block; padding: 0 0 3px; }
-  .chip { padding: 7px 10px; }
-}
-@media (prefers-reduced-motion: reduce) {
-  html { scroll-behavior: auto; }
-}
-
-</style>
-</head>
-<body>
-
-<a class="brand" href="./" id="brand">
-  <img id="logo" alt="" width="36" height="36" hidden>
-  <span id="brand-name"></span>
-</a>
-
-<div class="topbar">
-  <button class="chip" id="about-btn" type="button"></button>
-  <button class="chip flag" id="lang-btn" type="button"></button>
-</div>
-
-<main id="app" aria-live="polite"></main>
-
-<section id="deskify-hub">
-  <h2>Deskify Community</h2>
-  <p class="hub-muted">Аккаунт, проекты авторов, комментарии к релизам и инструменты разработчика — в одном месте.</p>
-  <nav class="hub-nav" aria-label="Разделы Deskify">
-    <button class="active" data-hub-tab="account">Аккаунт</button>
-    <button data-hub-tab="comments">Комментарии к релизам</button>
-    <button data-hub-tab="submit">Предложить плагин / тему</button>
-    <button data-hub-tab="projects">Мои проекты</button>
-    <button data-hub-tab="admin" id="adminTab" hidden>Администрирование</button>
-  </nav>
-
-  <section class="hub-panel" data-hub-panel="account">
-    <h2>Аккаунт Deskify</h2>
-    <p class="hub-muted">Войдите через Google или электронную почту. Аккаунт нужен для комментариев и отправки проектов.</p>
-    <div id="hubSignedOut">
-      <button class="hub-btn primary" id="hubGoogle">Продолжить с Google</button>
-      <div class="hub-grid">
-        <label class="hub-field">Электронная почта<input id="hubEmail" type="email" autocomplete="email"></label>
-        <label class="hub-field">Пароль<input id="hubPassword" type="password" minlength="6" autocomplete="current-password"></label>
-      </div>
-      <div class="hub-actions"><button class="hub-btn primary" id="hubLogin">Войти</button><button class="hub-btn" id="hubRegister">Создать аккаунт</button></div>
-    </div>
-    <div id="hubSignedIn" hidden><p id="hubIdentity"></p><button class="hub-btn" id="hubLogout">Выйти</button></div>
-    <div class="hub-status" id="hubAuthStatus" role="status">Необходимо войти в аккаунт.</div>
-  </section>
-
-  <section class="hub-panel" data-hub-panel="comments" hidden>
-    <h2>Комментарии к релизам</h2>
-    <label class="hub-field">Релиз<select id="hubRelease"></select></label>
-    <div id="hubComments" class="hub-muted">Войдите, чтобы просматривать комментарии.</div>
-    <label class="hub-field">Ваш комментарий<textarea id="hubCommentText" maxlength="1500" placeholder="Поделитесь впечатлениями о релизе…"></textarea></label>
-    <button class="hub-btn primary" id="hubSendComment">Отправить комментарий</button>
-    <div class="hub-status" id="hubCommentStatus" role="status"></div>
-  </section>
-
-  <section class="hub-panel" data-hub-panel="submit" hidden>
-    <h2>Предложить плагин или тему</h2>
-    <p class="hub-muted">Заявка будет привязана к вашему аккаунту и появится в разделе «Мои проекты».</p>
-    <form id="hubSubmitForm">
-      <div class="hub-actions"><label><input type="radio" name="hubKind" value="plugin" checked> Плагин</label><label><input type="radio" name="hubKind" value="theme"> Тема</label></div>
-      <label class="hub-field">Название<input id="subName" required minlength="2" maxlength="60"></label>
-      <div class="hub-grid">
-        <label class="hub-field">ID (латиница, цифры, - и _) <input id="subId" required pattern="[a-z0-9][a-z0-9_-]{1,39}"></label>
-        <label class="hub-field">Версия<input id="subVersion" required pattern="[0-9]{1,4}\.[0-9]{1,4}\.[0-9]{1,4}" placeholder="1.0.0"></label>
-        <label class="hub-field">Лицензия<input id="subLicense" required maxlength="60" placeholder="MIT"></label>
-        <label class="hub-field">Автор<input id="subAuthor" required minlength="2" maxlength="60"></label>
-      </div>
-      <label class="hub-field">Контакт для связи<input id="subContact" required minlength="3" maxlength="120" placeholder="Email или Telegram"></label>
-      <label class="hub-field">Описание на английском<textarea id="subDescriptionEn" required minlength="10" maxlength="600"></textarea></label>
-      <label class="hub-field">Описание на русском (необязательно)<textarea id="subDescriptionRu" maxlength="600"></textarea></label>
-      <label class="hub-field">Прямая HTTPS-ссылка на ZIP<input id="subDownload" type="url" required placeholder="https://.../plugin.zip"></label>
-      <label class="hub-field">Исходный код (необязательно)<input id="subSource" type="url" placeholder="https://..."></label>
-      <label class="hub-field">Что изменилось / что проверить<textarea id="subNotes" maxlength="1500"></textarea></label>
-      <label class="hub-field"><span><input id="subConsent" type="checkbox" required> У меня есть права на этот проект, и я согласен на его проверку.</span></label>
-      <button class="hub-btn primary" id="hubSubmitBtn" type="submit">Отправить заявку</button>
-    </form>
-    <div class="hub-status" id="hubSubmitStatus" role="status"></div>
-  </section>
-
-  <section class="hub-panel" data-hub-panel="projects" hidden>
-    <h2>Мои проекты <span id="hubProjectCount" class="hub-tag"></span></h2>
-    <div id="hubProjects" class="hub-muted">Войдите в аккаунт, чтобы увидеть заявки.</div>
-  </section>
-
-  <section class="hub-panel" data-hub-panel="admin" id="hubAdminPanel" hidden>
-    <h2>Панель разработчика</h2>
-    <p class="hub-muted">Доступна только аккаунту разработчика Deskify.</p>
-    <h3>Заявки на плагины и темы</h3><div id="hubAdminSubmissions"></div><hr><h3>Обращения в поддержку</h3><div id="hubSupportTickets">Загрузка обращений…</div><div id="hubSupportChat" hidden><div id="hubSupportMessages" class="hub-card"></div><label class="hub-field">Ответ пользователю<textarea id="hubSupportReply" maxlength="3000"></textarea></label><button class="hub-btn primary" id="hubSupportSend">Отправить ответ</button><div id="hubSupportStatus" class="hub-status"></div></div>
-  </section>
-</section>
-
-
-<dialog id="about"></dialog>
-
-<script>
-/* Весь контент берётся из releases.json и board.json (репозиторий магазина) — код страницы менять не нужно.
-   Тексты можно писать строкой или так: {"ru": "...", "en": "..."} */
-const UI = {
-  ru: {
-    tags: { new: "Новое", improved: "Улучшено", fixed: "Исправлено" },
-    download: "Скачать", whatsNew: "Что нового в", older: "Предыдущие версии",
-    about: "О продукте", close: "Закрыть", platform: "Платформа", latest: "Последняя версия",
-    alt: "Окно", locale: "ru-RU", flag: "🇷🇺", switchTo: "Switch to English",
-    soon: "Скоро", version: "Версия", releasing: "Выход", soonText: "Выход вот-вот состоится",
-    units: { d: "дн", h: "ч", m: "мин", s: "сек" }, event: "Событие", more: "Подробнее", prev: "Назад", next: "Вперёд",
-    daysTo: (n) => "До события: " + n + " дн.", eventToday: "Событие сегодня!", daysAgo: (n) => "Прошло: " + n + " дн.",
-    empty: "Версий пока нет. Добавьте первую в releases.json.",
-    error: "Не удалось загрузить releases.json. Если вы открыли index.html двойным щелчком, запустите сайт через сервер: python -m http.server"
-  },
-  en: {
-    tags: { new: "New", improved: "Improved", fixed: "Fixed" },
-    download: "Download", whatsNew: "What’s new in", older: "Previous versions",
-    about: "About", close: "Close", platform: "Platform", latest: "Latest version",
-    alt: "Window of", locale: "en-US", flag: "🇬🇧", switchTo: "Переключить на русский",
-    soon: "Coming soon", version: "Version", releasing: "Release", soonText: "Releasing any moment now",
-    units: { d: "d", h: "h", m: "min", s: "s" }, event: "Event", more: "Learn more", prev: "Previous", next: "Next",
-    daysTo: (n) => "Days until the event: " + n, eventToday: "The event is today!", daysAgo: (n) => "Days since the event: " + n,
-    empty: "No releases yet. Add the first one to releases.json.",
-    error: "Could not load releases.json. If you opened index.html by double-clicking it, serve the site instead: python -m http.server"
-  }
-};
-
-let DATA = null;
-let EVENT = null;
-/* Событие общее с приложением: board.json лежит в репозитории магазина, относительные ссылки в нём считаются от него */
-const BOARD_URL = "https://raw.githubusercontent.com/deskify/Plugins/main/board.json";
-let lang = "ru";
-try {
-  lang = localStorage.getItem("lang") || ((navigator.language || "").toLowerCase().startsWith("ru") ? "ru" : "en");
-} catch (e) { lang = "ru"; }
-
-const $ = (id) => document.getElementById(id);
-const el = (tag, cls, text) => {
-  const n = document.createElement(tag);
-  if (cls) n.className = cls;
-  if (text != null) n.textContent = text;
-  return n;
-};
-const L = () => UI[lang];
-const t = (v) => (v && typeof v === "object" && !Array.isArray(v)) ? (v[lang] || v.ru || v.en || "") : v;
-
-function parseVersion(v) { return String(v).split(".").map((p) => parseInt(p, 10) || 0); }
-function compareVersions(a, b) {
-  const x = parseVersion(a), y = parseVersion(b);
-  for (let i = 0; i < Math.max(x.length, y.length); i++) {
-    const d = (y[i] || 0) - (x[i] || 0);
-    if (d) return d;
-  }
-  return 0;
-}
-function formatDate(s) {
-  if (!s) return "";
-  const d = new Date(s);
-  return isNaN(d) ? s : d.toLocaleDateString(L().locale, { day: "numeric", month: "long", year: "numeric" });
-}
-
-/* ---- безопасные ссылки: только https (и http на localhost для проверки), всё остальное отбрасывается ---- */
-function safeUrl(u, base) {
-  if (typeof u !== "string" || !u.trim()) return "";
-  try {
-    const x = new URL(u.trim(), base || document.baseURI);
-    const local = x.protocol === "http:" && ["localhost", "127.0.0.1"].includes(x.hostname);
-    return (x.protocol === "https:" || local) ? x.href : "";
-  } catch (e) { return ""; }
-}
-/* "2026-12-20" -> местная полночь; "2026-12-20T18:00:00+03:00" -> как есть */
-function parseAt(s) {
-  if (typeof s !== "string") return null;
-  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s.trim());
-  const d = m ? new Date(+m[1], +m[2] - 1, +m[3]) : new Date(s);
-  return isNaN(d) ? null : d;
-}
-const pad = (n) => String(n).padStart(2, "0");
-function isoToday() { const d = new Date(); return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()); }
-
-let tick = null;
-function stopTick() { if (tick) { clearInterval(tick); tick = null; } }
-
-/* Таймер до новой версии. Настраивается в releases.json:
-   "upcoming": { "version": "2.0.0", "at": "2026-12-20T18:00:00+03:00", "title": {...}, "note": {...} }
-   Пропадает сам, когда версия появляется в списке релизов, или если поставить "active": false. */
-function renderUpcoming(u, releases, updaters) {
-  if (!u || typeof u !== "object" || u.active === false) return null;
-  const at = parseAt(u.at);
-  if (!at) return null;
-  if (u.version && releases.some((r) => compareVersions(r.version, u.version) <= 0)) return null;
-  const box = el("section", "upcoming");
-  box.append(el("div", "kicker", L().soon));
-  box.append(el("p", "title", t(u.title) || (L().version + (u.version ? " " + u.version : ""))));
-  const note = t(u.note);
-  if (note) box.append(el("p", "note", note));
-  const cd = el("div", "countdown");
-  cd.setAttribute("role", "timer");
-  cd.setAttribute("aria-live", "off");
-  box.append(cd);
-  box.append(el("p", "when", L().releasing + ": " + at.toLocaleString(L().locale, { day: "numeric", month: "long", year: "numeric", hour: "2-digit", minute: "2-digit" })));
-  const update = () => {
-    let left = Math.floor((at - Date.now()) / 1000);
-    cd.textContent = "";
-    if (left <= 0) { cd.append(el("p", "cd-done", L().soonText)); return false; }
-    const parts = [["d", Math.floor(left / 86400)], ["h", Math.floor(left % 86400 / 3600)], ["m", Math.floor(left % 3600 / 60)], ["s", left % 60]];
-    parts.forEach(([k, v]) => {
-      const c = el("div", "cd-cell");
-      c.append(el("b", null, k === "d" ? String(v) : pad(v)), el("span", null, L().units[k]));
-      cd.append(c);
-    });
-    return true;
-  };
-  if (update()) updaters.push(update);
-  return box;
-}
-
-/* Фото листаются только вручную: кнопки, стрелки, клик по краям */
-function renderViewer(photos) {
-  const fig = el("figure", "viewer");
-  fig.tabIndex = 0;
-  const img = el("img");
-  const cap = el("figcaption");
-  const prev = el("button", "chip", "◀"), next = el("button", "chip", "▶"), pos = el("span", "pos");
-  prev.type = next.type = "button";
-  prev.setAttribute("aria-label", L().prev);
-  next.setAttribute("aria-label", L().next);
-  let i = 0;
-  const show = () => {
-    img.src = photos[i].url;
-    img.alt = photos[i].caption || "";
-    cap.textContent = photos[i].caption;
-    cap.hidden = !photos[i].caption;
-    pos.textContent = (i + 1) + " / " + photos.length;
-    prev.disabled = i === 0;
-    next.disabled = i === photos.length - 1;
-  };
-  const go = (d) => { const n = Math.max(0, Math.min(photos.length - 1, i + d)); if (n !== i) { i = n; show(); } };
-  prev.addEventListener("click", () => go(-1));
-  next.addEventListener("click", () => go(1));
-  img.addEventListener("click", (e) => {
-    const r = img.getBoundingClientRect(), x = (e.clientX - r.left) / (r.width || 1);
-    if (x < 0.3) go(-1); else if (x > 0.7) go(1);
-  });
-  fig.addEventListener("keydown", (e) => {
-    if (e.key === "ArrowLeft") { go(-1); e.preventDefault(); }
-    else if (e.key === "ArrowRight") { go(1); e.preventDefault(); }
-  });
-  const bar = el("div", "bar");
-  bar.append(prev, pos, next);
-  if (photos.length < 2) { prev.hidden = next.hidden = true; }
-  const stage = el("div", "stage");
-  stage.append(img);
-  fig.append(stage, bar, cap);
-  show();
-  return fig;
-}
-
-/* Событие из board.json (формат тот же, что у доски в приложении). Весь текст — только textContent. */
-function renderEvent(ev) {
-  if (!ev || typeof ev !== "object" || ev.active === false) return null;
-  const today = isoToday();
-  if (typeof ev.starts === "string" && ev.starts && today < ev.starts.slice(0, 10)) return null;
-  if (typeof ev.ends === "string" && ev.ends && today > ev.ends.slice(0, 10)) return null;
-  const title = t(ev.title);
-  if (!title && !t(ev.text)) return null;
-  const box = el("section", "event");
-  box.append(el("div", "kicker", L().event));
-  if (title) box.append(el("h2", null, title));
-  const sub = t(ev.subtitle);
-  if (sub) box.append(el("p", "sub", sub));
-  const m = typeof ev.date === "string" ? /^(\d{4})-(\d{2})-(\d{2})/.exec(ev.date) : null;
-  if (m) {
-    const now = new Date(), mid = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-    const days = Math.round((new Date(+m[1], +m[2] - 1, +m[3]) - mid) / 86400000);
-    box.append(el("p", "count", days > 0 ? L().daysTo(days) : days === 0 ? L().eventToday : L().daysAgo(-days)));
-  }
-  const desc = t(ev.description);
-  if (desc) box.append(el("p", "desc", desc));
-  const photos = (Array.isArray(ev.photos) ? ev.photos : [])
-    .map((p) => ({ url: safeUrl(typeof p === "string" ? p : p && p.url, BOARD_URL), caption: p && typeof p === "object" ? t(p.caption) : "" }))
-    .filter((p) => p.url).slice(0, 30);
-  if (photos.length) box.append(renderViewer(photos));
-  const body = t(ev.text);
-  if (body) box.append(el("p", "body", body));
-  const link = ev.link && typeof ev.link === "object" ? safeUrl(ev.link.url, BOARD_URL) : "";
-  if (link) {
-    const a = el("a", "btn", t(ev.link.text) || L().more);
-    a.href = link;
-    a.target = "_blank";
-    a.rel = "noopener noreferrer";
-    box.append(a);
-  }
-  return box;
-}
-
-function renderChanges(list) {
-  const ul = el("ul", "changes");
-  (list || []).forEach((c) => {
-    const li = el("li");
-    li.append(el("span", "tag " + c.type, L().tags[c.type] || c.type), el("span", null, t(c.text)));
-    ul.append(li);
-  });
-  return ul;
-}
-
-function renderAbout(product, latest) {
-  const d = $("about");
-  d.textContent = "";
-  d.append(el("h2", null, product.name || ""));
-  const paras = t(product.about);
-  (Array.isArray(paras) ? paras : (paras ? [paras] : [])).forEach((p) => d.append(el("p", null, p)));
-  const facts = el("div", "facts");
-  [[L().platform, product.platform], [L().latest, latest && latest.version]].forEach(([k, v]) => {
-    if (!v) return;
-    const row = el("div");
-    row.append(el("span", null, k + ":"), el("b", null, v));
-    facts.append(row);
-  });
-  d.append(facts);
-  const close = el("button", "chip", L().close);
-  close.type = "button";
-  close.addEventListener("click", () => d.close());
-  d.append(close);
-}
-
-function renderReleaseComments(version) {
-  const section = el("section", "release-comments");
-  section.dataset.releaseVersion = String(version);
-  section.append(el("h3", null, "Комментарии к релизу " + version));
-  section.append(el("div", "release-comments-list", "Загрузка комментариев…"));
-  return section;
-}
-
-function render() {
-  const data = DATA, product = data.product || {};
-  const releases = (data.releases || []).slice().sort((a, b) => compareVersions(a.version, b.version));
-  const app = $("app");
-  app.textContent = "";
-  stopTick();
-
-  document.documentElement.lang = lang;
-  document.title = product.name || "Deskify Workspace";
-  $("brand-name").textContent = product.name || "";
-  if (product.logo) { $("logo").src = product.logo; $("logo").hidden = false; }
-  $("about-btn").textContent = L().about;
-  $("lang-btn").textContent = L().flag;
-  $("lang-btn").title = L().switchTo;
-  $("lang-btn").setAttribute("aria-label", L().switchTo);
-
-  const latest = releases[0];
-  renderAbout(product, latest);
-
-  if (!latest) { app.append(el("p", "notice", L().empty)); return; }
-
-  if (latest.preview) {
-    const img = el("img", "latest-preview");
-    img.src = latest.preview;
-    img.alt = L().alt + " " + (product.name || "") + " " + latest.version;
-    img.addEventListener("error", () => { img.hidden = true; });
-    app.append(img);
-  }
-
-  app.append(el("h1", null, product.name || ""));
-  if (product.tagline) app.append(el("p", "tagline", t(product.tagline)));
-
-  const updaters = [];
-  const up = renderUpcoming(data.upcoming, releases, updaters);
-  if (up) app.append(up);
-  if (updaters.length) tick = setInterval(() => { if (!updaters.every((f) => f())) stopTick(); }, 1000);
-
-  const actions = el("div", "actions");
-  const btn = el("a", "btn", L().download + " " + latest.version);
-  btn.href = latest.download;
-  btn.setAttribute("download", "");
-  actions.append(btn);
-  const meta = [product.platform, latest.size].filter(Boolean).join(", ");
-  if (meta) actions.append(el("span", "meta", meta));
-  app.append(actions);
-
-  const evBox = renderEvent(EVENT);
-  if (evBox) app.append(evBox);
-
-  const head = el("div", "release-head");
-  head.append(el("h2", null, L().whatsNew + " " + latest.version));
-  if (latest.date) head.append(el("span", "date", formatDate(latest.date)));
-  app.append(head, renderChanges(latest.changes), renderReleaseComments(latest.version));
-
-  if (releases.length > 1) {
-    const older = el("section", "older");
-    older.append(el("h2", null, L().older));
-    releases.slice(1).forEach((r) => {
-      const d = el("details");
-      const s = el("summary");
-      s.append(el("span", "v", r.version));
-      if (r.date) s.append(el("span", "date", formatDate(r.date)));
-      const a = el("a", "dl", L().download);
-      a.href = r.download;
-      a.setAttribute("download", "");
-      a.addEventListener("click", (ev) => ev.stopPropagation());
-      s.append(a);
-      d.append(s, renderChanges(r.changes), renderReleaseComments(r.version));
-      older.append(d);
-    });
-    app.append(older);
-  }
-  window.dispatchEvent(new Event("deskify:rendered"));
-}
-
-$("lang-btn").addEventListener("click", () => {
-  lang = lang === "ru" ? "en" : "ru";
-  try { localStorage.setItem("lang", lang); } catch (e) {}
-  if (DATA) render();
-});
-$("about-btn").addEventListener("click", () => { if (DATA) $("about").showModal(); });
-$("about").addEventListener("click", (ev) => { if (ev.target === $("about")) $("about").close(); });
-
-const getJson = (url) => fetch(url, { cache: "no-cache" }).then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); });
-
-/* board.json необязателен: нет файла или он испорчен — страница просто без блока события */
-getJson(BOARD_URL).then((e) => { EVENT = e; if (DATA) render(); }).catch(() => {});
-
-getJson("releases.json")
-  .then((d) => { DATA = d; render(); })
-  .catch(() => {
-    $("about-btn").textContent = L().about;
-    $("lang-btn").textContent = L().flag;
-    $("app").append(el("p", "notice", L().error));
-  });
-</script>
-
-<script type="module">
-import {initializeApp} from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js';
-import {getAuth,GoogleAuthProvider,signInWithPopup,signInWithEmailAndPassword,createUserWithEmailAndPassword,signOut,onAuthStateChanged} from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js';
-import {getFirestore,collection,addDoc,serverTimestamp,query,where,onSnapshot,doc,updateDoc,getDocs,deleteDoc} from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js';
-
-const firebaseApp=initializeApp({
- apiKey:'AIzaSyBFzTGCKwB-Ny-x5hqjmOROYi0kXGFuVXY',
- authDomain:'workspace-1a69d.firebaseapp.com',
- projectId:'workspace-1a69d'
-});
-const auth=getAuth(firebaseApp), db=getFirestore(firebaseApp), provider=new GoogleAuthProvider();
-const DEVELOPER_UID='tfqKWSiGZmd7nnGWLzuxqz8lus23';
-const $=id=>document.getElementById(id);
-let activeUser=null, stopProjects=null, stopComments=null, stopAdmin=null, selectedTicket=null, stopTicketMessages=null;
-const status=(id,msg)=>{$(id).textContent=msg||'';};
-document.querySelectorAll('[data-hub-tab]').forEach(btn=>btn.addEventListener('click',()=>{
- document.querySelectorAll('[data-hub-tab]').forEach(b=>b.classList.toggle('active',b===btn));
- document.querySelectorAll('[data-hub-panel]').forEach(p=>p.hidden=p.dataset.hubPanel!==btn.dataset.hubTab);
- if(btn.dataset.hubTab==='comments') loadComments();
- if(btn.dataset.hubTab==='projects') loadProjects();
- if(btn.dataset.hubTab==='admin') loadAdmin();
-}));
-$('hubGoogle').addEventListener('click',async()=>{try{await signInWithPopup(auth,provider);}catch(e){status('hubAuthStatus','Ошибка Google-входа: '+e.message);}});
-async function emailAuth(register){const email=$('hubEmail').value.trim(),password=$('hubPassword').value;if(!email||password.length<6){status('hubAuthStatus','Введите почту и пароль не короче 6 символов.');return;}try{if(register)await createUserWithEmailAndPassword(auth,email,password);else await signInWithEmailAndPassword(auth,email,password);}catch(e){status('hubAuthStatus',(register?'Ошибка регистрации: ':'Ошибка входа: ')+e.message);}}
-$('hubLogin').addEventListener('click',()=>emailAuth(false));
-$('hubRegister').addEventListener('click',()=>emailAuth(true));
-$('hubLogout').addEventListener('click',()=>signOut(auth));
-onAuthStateChanged(auth,user=>{
- activeUser=user;
- $('hubSignedOut').hidden=!!user;$('hubSignedIn').hidden=!user;
- $('hubIdentity').textContent=user?(user.displayName||user.email||user.uid):'';
- $('adminTab').hidden=!user||user.uid!==DEVELOPER_UID;
- status('hubAuthStatus',user?'Вы вошли в Deskify.':'Войдите через Google или почту.');
- if(stopProjects){stopProjects();stopProjects=null;} if(stopComments){stopComments();stopComments=null;} if(stopAdmin){stopAdmin();stopAdmin=null;}
- if(typeof releaseCommentStops!=="undefined"){releaseCommentStops.forEach(x=>x.stop());releaseCommentStops.clear();syncReleaseComments();}
- if(user){loadProjects();loadComments();}
- else{$('hubProjects').textContent='Войдите в аккаунт, чтобы увидеть заявки.';$('hubComments').textContent='Войдите, чтобы просматривать комментарии.';}
-});
-function releaseVersions(){
- const select=$('hubRelease'); if(select.options.length)return;
- let versions=[]; try{versions=(window.DATA?.releases||[]).map(r=>r.version);}catch(e){}
- if(!versions.length){fetch('releases.json').then(r=>r.json()).then(d=>fillReleases(d.releases||[])).catch(()=>{});}
- else fillReleases(versions);
-}
-function fillReleases(items){const s=$('hubRelease');s.replaceChildren();items.forEach(v=>{const o=document.createElement('option');o.value=typeof v==='string'?v:v.version;o.textContent='Deskify '+o.value;s.append(o);});}
-releaseVersions();
-$('hubRelease').addEventListener('change',loadComments);
-function renderCommentItems(container, docs){
- container.replaceChildren();
- if(!docs.length){container.textContent='Пока нет комментариев. Будьте первым!';return;}
- docs.forEach(c=>{
-  const el=document.createElement('article');el.className='hub-comment';
-  const row=document.createElement('div');row.className='comment-row';
-  const h=document.createElement('strong');h.textContent=c.authorName||'Пользователь Deskify';
-  const meta=document.createElement('span');meta.className='hub-tag';meta.textContent=c.createdAt?.toDate?c.createdAt.toDate().toLocaleString():'';
-  row.append(h,meta);
-  if(activeUser&&(c.userId===activeUser.uid||activeUser.uid===DEVELOPER_UID)){
-   const del=document.createElement('button');del.type='button';del.className='comment-delete';del.textContent='Удалить';del.dataset.deleteComment=c.id;del.setAttribute('aria-label','Удалить свой комментарий');row.append(del);
-  }
-  const p=document.createElement('p');p.textContent=c.text||'';el.append(row,p);container.append(el);
- });
-}
-function loadComments(){
- if(!activeUser){$('hubComments').textContent='Войдите в аккаунт, чтобы просматривать комментарии.';return;}
- if(stopComments)stopComments();
- const version=$('hubRelease').value;if(!version)return;
- const q=query(collection(db,'release_comments'),where('releaseVersion','==',version));
- stopComments=onSnapshot(q,snap=>{
-  const docs=snap.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(a.createdAt?.toMillis?.()||0)-(b.createdAt?.toMillis?.()||0));
-  renderCommentItems($('hubComments'),docs);
- },e=>{$('hubComments').textContent='Не удалось загрузить комментарии: '+e.message;});
-}
-
-const releaseCommentStops=new Map();
-function syncReleaseComments(){
- document.querySelectorAll('.release-comments[data-release-version]').forEach(section=>{
-  const version=section.dataset.releaseVersion;
-  const existing=releaseCommentStops.get(version);
-  if(existing&&existing.section===section)return;
-  if(existing){existing.stop();releaseCommentStops.delete(version);}
-  const list=section.querySelector('.release-comments-list');
-  const form=document.createElement('form');form.className='release-comment-form';form.innerHTML='<textarea maxlength="1500" minlength="2" placeholder="Напишите комментарий к этому релизу…" aria-label="Комментарий к релизу"></textarea><button type="submit">Отправить</button><div class="release-comment-status" role="status"></div>';
-  section.append(form);
-  const stop=onSnapshot(query(collection(db,'release_comments'),where('releaseVersion','==',version)),snap=>{
-   const docs=snap.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(a.createdAt?.toMillis?.()||0)-(b.createdAt?.toMillis?.()||0));
-   renderCommentItems(list,docs);
-  },()=>{list.textContent=activeUser?'Не удалось загрузить комментарии.':'Войдите в аккаунт, чтобы читать и писать комментарии.';});
-  releaseCommentStops.set(version,{stop,section});
- });
-}
-window.addEventListener('deskify:rendered',syncReleaseComments);
-syncReleaseComments();
-document.addEventListener('submit',async ev=>{
- const form=ev.target.closest('.release-comment-form');if(!form)return;ev.preventDefault();
- const section=form.closest('.release-comments'),text=form.querySelector('textarea').value.trim(),msg=form.querySelector('.release-comment-status');
- if(!activeUser){msg.textContent='Сначала войдите в аккаунт.';return;}
- if(text.length<2||text.length>1500){msg.textContent='Комментарий должен содержать от 2 до 1500 символов.';return;}
- try{await addDoc(collection(db,'release_comments'),{releaseVersion:section.dataset.releaseVersion,text,userId:activeUser.uid,authorName:activeUser.displayName||activeUser.email||'Пользователь Deskify',createdAt:serverTimestamp()});form.querySelector('textarea').value='';msg.textContent='Комментарий опубликован.';}
- catch(e){msg.textContent='Не удалось отправить комментарий: '+e.message;}
-});
-document.addEventListener('click',async ev=>{
- const button=ev.target.closest('[data-delete-comment]');if(!button)return;
- if(!activeUser)return;
- if(!confirm('Удалить этот комментарий?'))return;
- button.disabled=true;
- try{await deleteDoc(doc(db,'release_comments',button.dataset.deleteComment));}
- catch(e){button.disabled=false;alert('Не удалось удалить комментарий: '+e.message);}
-});
-$('hubSendComment').addEventListener('click',async()=>{
- if(!activeUser){status('hubCommentStatus','Сначала войдите в аккаунт.');return;}
-<!DOCTYPE html>
-<html lang="ru">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Deskify Workspace</title>
-<link rel="icon" href="assets/logo.svg" type="image/svg+xml">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&display=swap" rel="stylesheet">
-<style>
-  :root {
-    --bg: #F7F8FA;
-    --surface: #FFFFFF;
-    --ink: #14171C;
-    --muted: #667085;
-    --line: #E3E6EB;
-    --accent: #2F5BEA;
-    --accent-ink: #FFFFFF;
-    --tag-new: #1C7C54;
-    --tag-improved: #2F5BEA;
-    --tag-fixed: #B54708;
-  }
-  @media (prefers-color-scheme: dark) {
-    :root {
-      --bg: #0F1217;
-      --surface: #171B22;
-      --ink: #EDF0F5;
-      --muted: #8E98A8;
-      --line: #262C36;
-      --accent: #6B8CFF;
-      --accent-ink: #0F1217;
-      --tag-new: #4CC38A;
-      --tag-improved: #6B8CFF;
-      --tag-fixed: #F0A04B;
-    }
-  }
-  * { box-sizing: border-box; }
-  html { color-scheme: light dark; }
-  body {
-    margin: 0;
-    background: var(--bg);
-    color: var(--ink);
-    font-family: "Onest", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-    font-size: 17px;
-    line-height: 1.55;
-    -webkit-font-smoothing: antialiased;
-  }
-  a { color: inherit; }
-  :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 6px; }
-
-  .brand {
-    position: absolute; top: 24px; left: 28px;
-    display: flex; align-items: center; gap: 12px;
-    text-decoration: none; font-weight: 600; font-size: 18px;
-  }
-  .brand img { width: 36px; height: 36px; display: block; }
-
-  main { max-width: 760px; margin: 0 auto; padding: 112px 24px 96px; }
-
-  .latest-preview {
-    width: 100%; aspect-ratio: 16 / 9; object-fit: cover; display: block;
-    border-radius: 16px; border: 1px solid var(--line); background: var(--surface);
-    margin-bottom: 36px;
-  }
-  .latest-preview[hidden] { display: none; }
-
-  h1 { font-size: 40px; line-height: 1.12; margin: 0 0 10px; font-weight: 700; letter-spacing: -0.02em; }
-  .tagline { margin: 0 0 28px; color: var(--muted); font-size: 19px; max-width: 34em; }
-
-  .actions { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; margin-bottom: 52px; }
-  .btn {
-    display: inline-block; padding: 13px 24px; border-radius: 12px;
-    background: var(--accent); color: var(--accent-ink);
-    font-weight: 600; text-decoration: none;
-    transition: transform .12s ease, filter .12s ease;
-  }
-  .btn:hover { filter: brightness(1.08); }
-  .btn:active { transform: translateY(1px); }
-  .meta { color: var(--muted); font-size: 15px; }
-
-  h2 { font-size: 22px; margin: 0 0 4px; font-weight: 600; letter-spacing: -0.01em; }
-  .release-head { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; }
-  .release-head .date { color: var(--muted); font-size: 15px; }
-
-  .changes { list-style: none; padding: 0; margin: 14px 0 0; }
-  .changes li { display: flex; gap: 14px; padding: 9px 0; border-top: 1px solid var(--line); }
-  .changes li:first-child { border-top: 0; }
-  .tag { flex: 0 0 96px; font-size: 14px; font-weight: 600; padding-top: 1px; }
-  .tag.new { color: var(--tag-new); }
-  .tag.improved { color: var(--tag-improved); }
-  .tag.fixed { color: var(--tag-fixed); }
-
-  .older { margin-top: 64px; }
-  .older h2 { margin-bottom: 14px; }
-  details { border-top: 1px solid var(--line); padding: 14px 0; }
-  details:last-of-type { border-bottom: 1px solid var(--line); }
-  summary { cursor: pointer; display: flex; align-items: baseline; gap: 12px; list-style: none; }
-  summary::-webkit-details-marker { display: none; }
-  summary::before {
-    content: ""; width: 7px; height: 7px; flex: none; align-self: center;
-    border-right: 2px solid var(--muted); border-bottom: 2px solid var(--muted);
-    transform: rotate(-45deg); transition: transform .15s ease;
-  }
-  details[open] summary::before { transform: rotate(45deg); }
-  summary .v { font-weight: 600; }
-  summary .date { color: var(--muted); font-size: 15px; }
-  summary .dl { margin-left: auto; font-size: 15px; color: var(--accent); text-decoration: none; }
-  summary .dl:hover { text-decoration: underline; }
-
-  .notice { padding: 20px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); color: var(--muted); }
-
-  @media (max-width: 560px) {
-    main { padding-top: 96px; }
-    h1 { font-size: 32px; }
-    .tag { flex-basis: 84px; }
-  }
-  @media (prefers-reduced-motion: reduce) {
-    * { transition: none !important; }
-  }
-
-  .upcoming, .event {
-    margin: 0 0 28px; padding: 18px 20px;
-    border: 1px solid var(--line); border-radius: 16px; background: var(--surface);
-  }
-  .event { margin: 0 0 52px; }
-  .upcoming .kicker, .event .kicker { color: var(--accent); font-size: 14px; font-weight: 600; letter-spacing: .02em; text-transform: uppercase; }
-  .upcoming .title { font-size: 20px; font-weight: 600; margin: 2px 0 0; }
-  .upcoming .note, .event .sub, .event .count { color: var(--muted); margin: 4px 0 0; }
-  .countdown { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 14px; }
-  .cd-cell { min-width: 68px; padding: 8px 10px; text-align: center; border: 1px solid var(--line); border-radius: 12px; background: var(--bg); }
-  .cd-cell b { display: block; font-size: 28px; line-height: 1.15; font-weight: 600; font-variant-numeric: tabular-nums; }
-  .cd-cell span { font-size: 13px; color: var(--muted); }
-  .cd-done { margin: 14px 0 0; font-weight: 600; }
-  .upcoming .when { margin: 12px 0 0; color: var(--muted); font-size: 15px; }
-  .event h2 { font-size: 24px; margin: 2px 0 0; }
-  .event .desc { margin: 12px 0 0; }
-  .event .body { margin: 14px 0 0; white-space: pre-line; }
-  .event .count { font-weight: 600; color: var(--ink); }
-  .event .btn { margin-top: 16px; }
-  .viewer { margin: 16px 0 0; outline-offset: 4px; }
-  .viewer .stage { position: relative; }
-  .viewer img {
-    width: 100%; max-height: 460px; object-fit: contain; display: block;
-    border-radius: 12px; border: 1px solid var(--line); background: var(--bg); cursor: pointer;
-  }
-  .viewer .bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 10px; }
-  .viewer .pos { color: var(--muted); font-size: 15px; font-variant-numeric: tabular-nums; }
-  .viewer .chip:disabled { opacity: .4; cursor: default; }
-  .viewer figcaption { margin-top: 6px; color: var(--muted); font-size: 15px; text-align: center; }
-  .topbar { position: absolute; top: 20px; right: 28px; display: flex; gap: 10px; align-items: center; }
-  .chip {
-    font: inherit; font-size: 15px; font-weight: 500; color: var(--ink);
-    background: var(--surface); border: 1px solid var(--line); border-radius: 10px;
-    padding: 7px 14px; cursor: pointer; line-height: 1.2;
-  }
-  .chip:hover { border-color: var(--muted); }
-  .chip.flag { font-size: 20px; padding: 4px 10px; }
-  dialog {
-    width: calc(100% - 48px); max-width: 520px; padding: 28px;
-    border: 1px solid var(--line); border-radius: 16px;
-    background: var(--surface); color: var(--ink);
-  }
-  dialog::backdrop { background: rgba(0, 0, 0, .45); }
-  dialog h2 { margin-bottom: 14px; }
-  dialog p { margin: 0 0 12px; }
-  dialog .facts { margin: 18px 0 22px; color: var(--muted); font-size: 15px; }
-  dialog .facts div { display: flex; gap: 8px; padding: 4px 0; }
-  dialog .facts b { color: var(--ink); font-weight: 500; }
-  @media (max-width: 560px) { .topbar { right: 16px; } .brand { left: 16px; } }
-</style>
-
-<style>
-#deskify-hub{max-width:900px;margin:60px auto 90px;padding:0 24px}
-.hub-nav{display:flex;gap:8px;flex-wrap:wrap;margin:20px 0}
-.hub-nav button,.hub-btn{border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:10px;padding:10px 15px;cursor:pointer;font:inherit}
-.hub-nav button.active,.hub-btn.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
-.hub-panel{border:1px solid var(--line);background:var(--surface);border-radius:16px;padding:20px;margin:14px 0}
-.hub-panel[hidden]{display:none}
-.hub-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
-.hub-field{display:grid;gap:5px;margin:10px 0;color:var(--muted);font-size:14px}
-.hub-field input,.hub-field textarea,.hub-field select{width:100%;padding:11px;border:1px solid var(--line);border-radius:9px;background:var(--bg);color:var(--ink);font:inherit}
-.hub-field textarea{min-height:90px}
-.hub-status{padding:10px;border-radius:9px;margin:10px 0;background:var(--bg);color:var(--muted);white-space:pre-wrap}
-.hub-card{border:1px solid var(--line);border-radius:12px;padding:14px;margin:10px 0}
-.hub-muted{color:var(--muted);font-size:14px}
-.hub-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
-.hub-comment{border-top:1px solid var(--line);padding:12px 0}
-.hub-tag{font-size:12px;color:var(--muted)}
-.release-comments{margin-top:22px;padding:16px 18px;border:1px solid var(--line);border-radius:14px;background:var(--surface)}
-.release-comments h3{font-size:16px;margin:0 0 8px}
-.release-comments-list{margin:0 0 10px}
-.release-comment-form{display:grid;gap:8px;margin-top:12px}
 .release-comment-form textarea{display:block;width:100%;min-width:0;min-height:76px;resize:vertical;padding:10px 12px;border:1px solid var(--line);border-radius:9px;background:var(--bg);color:var(--ink);font:inherit;box-sizing:border-box}
 .release-comment-form button,.comment-delete{justify-self:start;border:1px solid var(--line);border-radius:8px;padding:7px 11px;background:var(--surface);color:var(--ink);font:inherit;font-size:13px;cursor:pointer}
 .release-comment-form button{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
@@ -1083,6 +275,52 @@ dialog { max-height: min(85vh, 760px); overflow-y: auto; }
 }
 
 </style>
+
+<style>
+/* Исправления: hidden, пустые рамки, чекбоксы, поля админки, диалог, галерея */
+[hidden] { display: none !important; }
+body:has(dialog[open]) { overflow: hidden; }
+.chip.flag { font-size: 14px; font-weight: 600; letter-spacing: .04em; padding: 7px 12px; }
+.hub-status:empty, .release-comment-status:empty { display: none; }
+.hub-nav button:hover:not(.active), .hub-btn:hover:not(:disabled):not(.primary) { border-color: var(--muted); }
+.hub-btn.primary:hover:not(:disabled), .release-comment-form button:hover:not(:disabled) { filter: brightness(1.08); }
+.hub-btn:disabled, .release-comment-form button:disabled, .comment-delete:disabled { opacity: .55; cursor: default; }
+.hub-field input[type="checkbox"], .hub-check input[type="checkbox"], .hub-kind input[type="radio"] {
+  width: auto; padding: 0; margin: 0 8px 0 0; accent-color: var(--accent); flex: none;
+}
+.hub-check { display: flex; align-items: flex-start; gap: 0; margin: 12px 0; color: var(--ink); font-size: 15px; cursor: pointer; }
+.hub-check input { margin-top: 4px; }
+.hub-kind { display: flex; gap: 20px; flex-wrap: wrap; margin: 0 0 6px; }
+.hub-kind label { display: inline-flex; align-items: center; cursor: pointer; }
+.hub-perms { border: 1px solid var(--line); border-radius: 10px; margin: 12px 0; padding: 10px 14px 6px; }
+.hub-perms legend { padding: 0 6px; color: var(--muted); font-size: 14px; }
+.hub-perms .hub-check { margin: 6px 0; font-size: 14px; }
+.hub-input, .hub-card select, .hub-card textarea {
+  width: 100%; margin-top: 8px; padding: 10px 11px; border: 1px solid var(--line);
+  border-radius: 9px; background: var(--bg); color: var(--ink); font: inherit; font-size: 15px;
+}
+.hub-card textarea { min-height: 70px; resize: vertical; }
+.hub-card .hub-btn { margin-top: 8px; }
+.hub-ticket { display: block; width: 100%; text-align: left; margin: 6px 0; }
+#hubAdminPanel hr { border: 0; border-top: 1px solid var(--line); margin: 20px 0; }
+.hub-comment p { margin: 6px 0 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.hub-comment:first-child { border-top: 0; }
+.release-comments-list { color: var(--muted); font-size: 15px; }
+.release-comments-list .hub-comment { color: var(--ink); }
+.comment-delete:hover:not(:disabled) { border-color: #c04444; }
+hr { border-color: var(--line); }
+.viewer img { aspect-ratio: 16 / 9; height: auto; }
+.viewer img.broken { visibility: hidden; }
+.viewer .stage.broken::after {
+  content: attr(data-broken); position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+  color: var(--muted); font-size: 15px; border: 1px dashed var(--line); border-radius: 12px; padding: 12px; text-align: center;
+}
+.viewer .stage { touch-action: pan-y; }
+dialog .facts div { flex-wrap: wrap; }
+.cd-cell { flex: 0 1 auto; }
+.hub-nav button[aria-current="true"] { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+@media (max-width: 560px) { .hub-kind { gap: 14px; } }
+</style>
 </head>
 <body>
 
@@ -1096,76 +334,86 @@ dialog { max-height: min(85vh, 760px); overflow-y: auto; }
   <button class="chip flag" id="lang-btn" type="button"></button>
 </div>
 
-<main id="app" aria-live="polite"></main>
+<main id="app"></main>
 
 <section id="deskify-hub">
-  <h2>Deskify Community</h2>
-  <p class="hub-muted">Аккаунт, проекты авторов, комментарии к релизам и инструменты разработчика — в одном месте.</p>
-  <nav class="hub-nav" aria-label="Разделы Deskify">
-    <button class="active" data-hub-tab="account">Аккаунт</button>
-    <button data-hub-tab="comments">Комментарии к релизам</button>
-    <button data-hub-tab="submit">Предложить плагин / тему</button>
-    <button data-hub-tab="projects">Мои проекты</button>
-    <button data-hub-tab="admin" id="adminTab" hidden>Администрирование</button>
+  <h2 data-i="hubTitle">Deskify Community</h2>
+  <p class="hub-muted" data-i="hubIntro">Аккаунт, проекты авторов, комментарии к релизам и инструменты разработчика — в одном месте.</p>
+  <nav class="hub-nav" data-i-aria="navLabel" aria-label="Разделы Deskify">
+    <button type="button" class="active" aria-current="true" data-hub-tab="account" data-i="tabAccount">Аккаунт</button>
+    <button type="button" data-hub-tab="comments" data-i="tabComments">Комментарии к релизам</button>
+    <button type="button" data-hub-tab="submit" data-i="tabSubmit">Предложить плагин / тему</button>
+    <button type="button" data-hub-tab="projects" data-i="tabProjects">Мои проекты</button>
+    <button type="button" data-hub-tab="admin" id="adminTab" data-i="tabAdmin" hidden>Администрирование</button>
   </nav>
 
   <section class="hub-panel" data-hub-panel="account">
-    <h2>Аккаунт Deskify</h2>
-    <p class="hub-muted">Войдите через Google или электронную почту. Аккаунт нужен для комментариев и отправки проектов.</p>
+    <h2 data-i="accTitle">Аккаунт Deskify</h2>
+    <p class="hub-muted" data-i="accIntro">Войдите через Google или электронную почту. Аккаунт нужен для комментариев и отправки проектов.</p>
     <div id="hubSignedOut">
-      <button class="hub-btn primary" id="hubGoogle">Продолжить с Google</button>
+      <button type="button" class="hub-btn primary" id="hubGoogle" data-i="google">Продолжить с Google</button>
       <div class="hub-grid">
-        <label class="hub-field">Электронная почта<input id="hubEmail" type="email" autocomplete="email"></label>
-        <label class="hub-field">Пароль<input id="hubPassword" type="password" minlength="6" autocomplete="current-password"></label>
+        <label class="hub-field"><span data-i="email">Электронная почта</span><input id="hubEmail" type="email" autocomplete="email"></label>
+        <label class="hub-field"><span data-i="password">Пароль</span><input id="hubPassword" type="password" minlength="6" autocomplete="current-password"></label>
       </div>
-      <div class="hub-actions"><button class="hub-btn primary" id="hubLogin">Войти</button><button class="hub-btn" id="hubRegister">Создать аккаунт</button></div>
+      <div class="hub-actions"><button type="button" class="hub-btn primary" id="hubLogin" data-i="login">Войти</button><button type="button" class="hub-btn" id="hubRegister" data-i="register">Создать аккаунт</button></div>
     </div>
-    <div id="hubSignedIn" hidden><p id="hubIdentity"></p><button class="hub-btn" id="hubLogout">Выйти</button></div>
-    <div class="hub-status" id="hubAuthStatus" role="status">Необходимо войти в аккаунт.</div>
+    <div id="hubSignedIn" hidden><p id="hubIdentity"></p><button type="button" class="hub-btn" id="hubLogout" data-i="logout">Выйти</button></div>
+    <div class="hub-status" id="hubAuthStatus" role="status"></div>
   </section>
 
   <section class="hub-panel" data-hub-panel="comments" hidden>
-    <h2>Комментарии к релизам</h2>
-    <label class="hub-field">Релиз<select id="hubRelease"></select></label>
-    <div id="hubComments" class="hub-muted">Войдите, чтобы просматривать комментарии.</div>
-    <label class="hub-field">Ваш комментарий<textarea id="hubCommentText" maxlength="1500" placeholder="Поделитесь впечатлениями о релизе…"></textarea></label>
-    <button class="hub-btn primary" id="hubSendComment">Отправить комментарий</button>
+    <h2 data-i="cmTitle">Комментарии к релизам</h2>
+    <label class="hub-field"><span data-i="cmRelease">Релиз</span><select id="hubRelease"></select></label>
+    <div id="hubComments" class="hub-muted"></div>
+    <label class="hub-field"><span data-i="cmYour">Ваш комментарий</span><textarea id="hubCommentText" maxlength="1500" data-i-ph="cmPh" placeholder="Поделитесь впечатлениями о релизе…"></textarea></label>
+    <button type="button" class="hub-btn primary" id="hubSendComment" data-i="cmSend">Отправить комментарий</button>
     <div class="hub-status" id="hubCommentStatus" role="status"></div>
   </section>
 
   <section class="hub-panel" data-hub-panel="submit" hidden>
-    <h2>Предложить плагин или тему</h2>
-    <p class="hub-muted">Заявка будет привязана к вашему аккаунту и появится в разделе «Мои проекты».</p>
+    <h2 data-i="smTitle">Предложить плагин или тему</h2>
+    <p class="hub-muted" data-i="smIntro">Заявка будет привязана к вашему аккаунту и появится в разделе «Мои проекты».</p>
     <form id="hubSubmitForm">
-      <div class="hub-actions"><label><input type="radio" name="hubKind" value="plugin" checked> Плагин</label><label><input type="radio" name="hubKind" value="theme"> Тема</label></div>
-      <label class="hub-field">Название<input id="subName" required minlength="2" maxlength="60"></label>
+      <div class="hub-kind"><label><input type="radio" name="hubKind" value="plugin" checked><span data-i="kindPlugin">Плагин</span></label><label><input type="radio" name="hubKind" value="theme"><span data-i="kindTheme">Тема</span></label></div>
+      <label class="hub-field"><span data-i="fName">Название</span><input id="subName" required minlength="2" maxlength="60"></label>
       <div class="hub-grid">
-        <label class="hub-field">ID (латиница, цифры, - и _) <input id="subId" required pattern="[a-z0-9][a-z0-9_-]{1,39}"></label>
-        <label class="hub-field">Версия<input id="subVersion" required pattern="[0-9]{1,4}\.[0-9]{1,4}\.[0-9]{1,4}" placeholder="1.0.0"></label>
-        <label class="hub-field">Лицензия<input id="subLicense" required maxlength="60" placeholder="MIT"></label>
-        <label class="hub-field">Автор<input id="subAuthor" required minlength="2" maxlength="60"></label>
+        <label class="hub-field"><span data-i="fId">ID (латиница, цифры, - и _)</span><input id="subId" required pattern="[a-z0-9][a-z0-9_\-]{1,39}" maxlength="40" autocapitalize="none" spellcheck="false"></label>
+        <label class="hub-field"><span data-i="fVersion">Версия</span><input id="subVersion" required pattern="[0-9]{1,4}\.[0-9]{1,4}\.[0-9]{1,4}" placeholder="1.0.0" inputmode="decimal"></label>
+        <label class="hub-field"><span data-i="fLicense">Лицензия</span><input id="subLicense" required maxlength="60" placeholder="MIT"></label>
+        <label class="hub-field"><span data-i="fAuthor">Автор</span><input id="subAuthor" required minlength="2" maxlength="60"></label>
       </div>
-      <label class="hub-field">Контакт для связи<input id="subContact" required minlength="3" maxlength="120" placeholder="Email или Telegram"></label>
-      <label class="hub-field">Описание на английском<textarea id="subDescriptionEn" required minlength="10" maxlength="600"></textarea></label>
-      <label class="hub-field">Описание на русском (необязательно)<textarea id="subDescriptionRu" maxlength="600"></textarea></label>
-      <label class="hub-field">Прямая HTTPS-ссылка на ZIP<input id="subDownload" type="url" required placeholder="https://.../plugin.zip"></label>
-      <label class="hub-field">Исходный код (необязательно)<input id="subSource" type="url" placeholder="https://..."></label>
-      <label class="hub-field">Что изменилось / что проверить<textarea id="subNotes" maxlength="1500"></textarea></label>
-      <label class="hub-field"><span><input id="subConsent" type="checkbox" required> У меня есть права на этот проект, и я согласен на его проверку.</span></label>
-      <button class="hub-btn primary" id="hubSubmitBtn" type="submit">Отправить заявку</button>
+      <label class="hub-field"><span data-i="fContact">Контакт для связи</span><input id="subContact" required minlength="3" maxlength="120" data-i-ph="fContactPh" placeholder="Email или Telegram"></label>
+      <label class="hub-field"><span data-i="fDescEn">Описание на английском</span><textarea id="subDescriptionEn" required minlength="10" maxlength="600"></textarea></label>
+      <label class="hub-field"><span data-i="fDescRu">Описание на русском (необязательно)</span><textarea id="subDescriptionRu" maxlength="600"></textarea></label>
+      <label class="hub-field"><span data-i="fDownload">Прямая HTTPS-ссылка на ZIP</span><input id="subDownload" type="url" required maxlength="500" pattern="https://\S{4,}" placeholder="https://.../plugin.zip"></label>
+      <label class="hub-field"><span data-i="fSource">Исходный код (необязательно)</span><input id="subSource" type="url" maxlength="500" pattern="https://\S{4,}" placeholder="https://..."></label>
+      <fieldset class="hub-perms" id="hubPerms">
+        <legend data-i="permsLegend">Разрешения плагина</legend>
+        <label class="hub-check"><input type="checkbox" name="hubPerm" value="tasks:read"><span data-i="perm_tasks_read">Чтение задач</span></label>
+        <label class="hub-check"><input type="checkbox" name="hubPerm" value="notes:read"><span data-i="perm_notes_read">Чтение заметок</span></label>
+        <label class="hub-check"><input type="checkbox" name="hubPerm" value="reminders:read"><span data-i="perm_reminders_read">Чтение напоминаний</span></label>
+        <label class="hub-check"><input type="checkbox" name="hubPerm" value="files"><span data-i="perm_files">Работа с файлами</span></label>
+        <label class="hub-check"><input type="checkbox" name="hubPerm" value="notifications"><span data-i="perm_notifications">Уведомления</span></label>
+        <label class="hub-check"><input type="checkbox" name="hubPerm" value="network"><span data-i="perm_network">Доступ к сети</span></label>
+      </fieldset>
+      <label class="hub-field"><span data-i="fNotes">Что изменилось / что проверить</span><textarea id="subNotes" maxlength="1000"></textarea></label>
+      <label class="hub-check"><input id="subIsUpdate" type="checkbox"><span data-i="fIsUpdate">Это обновление уже опубликованного проекта</span></label>
+      <label class="hub-check"><input id="subConsent" type="checkbox" required><span data-i="fConsent">У меня есть права на этот проект, и я согласен на его проверку.</span></label>
+      <button class="hub-btn primary" id="hubSubmitBtn" type="submit" data-i="fSend">Отправить заявку</button>
     </form>
     <div class="hub-status" id="hubSubmitStatus" role="status"></div>
   </section>
 
   <section class="hub-panel" data-hub-panel="projects" hidden>
-    <h2>Мои проекты <span id="hubProjectCount" class="hub-tag"></span></h2>
-    <div id="hubProjects" class="hub-muted">Войдите в аккаунт, чтобы увидеть заявки.</div>
+    <h2><span data-i="prTitle">Мои проекты</span> <span id="hubProjectCount" class="hub-tag"></span></h2>
+    <div id="hubProjects" class="hub-muted"></div>
   </section>
 
   <section class="hub-panel" data-hub-panel="admin" id="hubAdminPanel" hidden>
-    <h2>Панель разработчика</h2>
-    <p class="hub-muted">Доступна только аккаунту разработчика Deskify.</p>
-    <h3>Заявки на плагины и темы</h3><div id="hubAdminSubmissions"></div><hr><h3>Обращения в поддержку</h3><div id="hubSupportTickets">Загрузка обращений…</div><div id="hubSupportChat" hidden><div id="hubSupportMessages" class="hub-card"></div><label class="hub-field">Ответ пользователю<textarea id="hubSupportReply" maxlength="3000"></textarea></label><button class="hub-btn primary" id="hubSupportSend">Отправить ответ</button><div id="hubSupportStatus" class="hub-status"></div></div>
+    <h2 data-i="adTitle">Панель разработчика</h2>
+    <p class="hub-muted" data-i="adIntro">Доступна только аккаунту разработчика Deskify.</p>
+    <h3 data-i="adSubmissions">Заявки на плагины и темы</h3><div id="hubAdminSubmissions"></div><hr><h3 data-i="adSupport">Обращения в поддержку</h3><div id="hubSupportTickets"></div><div id="hubSupportChat" hidden><div id="hubSupportMessages" class="hub-card"></div><label class="hub-field"><span data-i="adReply">Ответ пользователю</span><textarea id="hubSupportReply" maxlength="3000"></textarea></label><button type="button" class="hub-btn primary" id="hubSupportSend" data-i="adSend">Отправить ответ</button><div id="hubSupportStatus" class="hub-status" role="status"></div></div>
   </section>
 </section>
 
@@ -1180,10 +428,11 @@ const UI = {
     tags: { new: "Новое", improved: "Улучшено", fixed: "Исправлено" },
     download: "Скачать", whatsNew: "Что нового в", older: "Предыдущие версии",
     about: "О продукте", close: "Закрыть", platform: "Платформа", latest: "Последняя версия",
-    alt: "Окно", locale: "ru-RU", flag: "🇷🇺", switchTo: "Switch to English",
+    alt: "Окно", locale: "ru-RU", flag: "RU", switchTo: "Switch to English",
     soon: "Скоро", version: "Версия", releasing: "Выход", soonText: "Выход вот-вот состоится",
     units: { d: "дн", h: "ч", m: "мин", s: "сек" }, event: "Событие", more: "Подробнее", prev: "Назад", next: "Вперёд",
     daysTo: (n) => "До события: " + n + " дн.", eventToday: "Событие сегодня!", daysAgo: (n) => "Прошло: " + n + " дн.",
+    photoFail: "Не удалось загрузить фото",
     empty: "Версий пока нет. Добавьте первую в releases.json.",
     error: "Не удалось загрузить releases.json. Если вы открыли index.html двойным щелчком, запустите сайт через сервер: python -m http.server"
   },
@@ -1191,10 +440,11 @@ const UI = {
     tags: { new: "New", improved: "Improved", fixed: "Fixed" },
     download: "Download", whatsNew: "What’s new in", older: "Previous versions",
     about: "About", close: "Close", platform: "Platform", latest: "Latest version",
-    alt: "Window of", locale: "en-US", flag: "🇬🇧", switchTo: "Переключить на русский",
+    alt: "Window of", locale: "en-US", flag: "EN", switchTo: "Переключить на русский",
     soon: "Coming soon", version: "Version", releasing: "Release", soonText: "Releasing any moment now",
     units: { d: "d", h: "h", m: "min", s: "s" }, event: "Event", more: "Learn more", prev: "Previous", next: "Next",
     daysTo: (n) => "Days until the event: " + n, eventToday: "The event is today!", daysAgo: (n) => "Days since the event: " + n,
+    photoFail: "Could not load the photo",
     empty: "No releases yet. Add the first one to releases.json.",
     error: "Could not load releases.json. If you opened index.html by double-clicking it, serve the site instead: python -m http.server"
   }
@@ -1208,6 +458,7 @@ let lang = "ru";
 try {
   lang = localStorage.getItem("lang") || ((navigator.language || "").toLowerCase().startsWith("ru") ? "ru" : "en");
 } catch (e) { lang = "ru"; }
+document.documentElement.lang = lang;
 
 const $ = (id) => document.getElementById(id);
 const el = (tag, cls, text) => {
@@ -1218,6 +469,81 @@ const el = (tag, cls, text) => {
 };
 const L = () => UI[lang];
 const t = (v) => (v && typeof v === "object" && !Array.isArray(v)) ? (v[lang] || v.ru || v.en || "") : v;
+
+/* ---- Тексты блока Deskify Community (RU/EN). Статический HTML размечен data-i / data-i-ph / data-i-aria ---- */
+const HUB = {
+  ru: {
+    hubTitle: "Deskify Community", hubIntro: "Аккаунт, проекты авторов, комментарии к релизам и инструменты разработчика — в одном месте.",
+    navLabel: "Разделы Deskify", tabAccount: "Аккаунт", tabComments: "Комментарии к релизам", tabSubmit: "Предложить плагин / тему", tabProjects: "Мои проекты", tabAdmin: "Администрирование",
+    accTitle: "Аккаунт Deskify", accIntro: "Войдите через Google или электронную почту. Аккаунт нужен для комментариев и отправки проектов.",
+    google: "Продолжить с Google", email: "Электронная почта", password: "Пароль", login: "Войти", register: "Создать аккаунт", logout: "Выйти",
+    cmTitle: "Комментарии к релизам", cmRelease: "Релиз", cmYour: "Ваш комментарий", cmPh: "Поделитесь впечатлениями о релизе…", cmSend: "Отправить комментарий",
+    smTitle: "Предложить плагин или тему", smIntro: "Заявка будет привязана к вашему аккаунту и появится в разделе «Мои проекты».",
+    kindPlugin: "Плагин", kindTheme: "Тема", fName: "Название", fId: "ID (латиница, цифры, - и _)", fVersion: "Версия", fLicense: "Лицензия", fAuthor: "Автор",
+    fContact: "Контакт для связи", fContactPh: "Email или Telegram", fDescEn: "Описание на английском", fDescRu: "Описание на русском (необязательно)",
+    fDownload: "Прямая HTTPS-ссылка на ZIP", fSource: "Исходный код (необязательно)", fNotes: "Что изменилось / что проверить",
+    fIsUpdate: "Это обновление уже опубликованного проекта", permsLegend: "Разрешения плагина",
+    perm_tasks_read: "Чтение задач", perm_notes_read: "Чтение заметок", perm_reminders_read: "Чтение напоминаний", perm_files: "Работа с файлами", perm_notifications: "Уведомления", perm_network: "Доступ к сети",
+    fConsent: "У меня есть права на этот проект, и я согласен на его проверку.", fSend: "Отправить заявку", prTitle: "Мои проекты",
+    adTitle: "Панель разработчика", adIntro: "Доступна только аккаунту разработчика Deskify.", adSubmissions: "Заявки на плагины и темы", adSupport: "Обращения в поддержку", adReply: "Ответ пользователю", adSend: "Отправить ответ",
+    authLoading: "Проверяем вход…", authHint: "Войдите через Google или почту.", authIn: "Вы вошли в Deskify.", loginFirst: "Сначала войдите в аккаунт.", needCreds: "Введите почту и пароль не короче 6 символов.",
+    googleFail: "Ошибка Google-входа: ", loginFail: "Ошибка входа: ", regFail: "Ошибка регистрации: ", fbFail: "Не удалось загрузить сервис входа. Проверьте соединение и обновите страницу.",
+    e_cred: "Неверная почта или пароль.", e_inuse: "Эта почта уже зарегистрирована.", e_weak: "Слишком простой пароль (минимум 6 символов).", e_mail: "Некорректный адрес почты.",
+    e_many: "Слишком много попыток. Попробуйте позже.", e_net: "Нет соединения с сервером.", e_denied: "Недостаточно прав для этого действия.", e_other: "Что-то пошло не так.",
+    commentsLogin: "Войдите, чтобы просматривать комментарии.", commentsLoading: "Загрузка комментариев…", commentsNone: "Пока нет комментариев. Будьте первым!", commentsFail: "Не удалось загрузить комментарии.",
+    relLogin: "Войдите в аккаунт, чтобы читать и писать комментарии.", commentLen: "Комментарий должен содержать от 2 до 1500 символов.", commentPosted: "Комментарий опубликован.", commentFail: "Не удалось отправить комментарий: ",
+    del: "Удалить", delAria: "Удалить комментарий", delConfirm: "Удалить этот комментарий?", delFail: "Не удалось удалить комментарий: ", anon: "Пользователь Deskify",
+    relTitle: (v) => "Комментарии к релизу " + v, relPh: "Напишите комментарий к этому релизу…", relAria: "Комментарий к релизу", send: "Отправить",
+    projLogin: "Войдите в аккаунт, чтобы увидеть заявки.", projLoading: "Загрузка…", projNone: "Пока нет проектов. Отправьте первую заявку.", projFail: "Ошибка загрузки: ",
+    typePlugin: "Плагин: ", typeTheme: "Тема: ", noName: "Без названия", ver: "Версия ", devAnswer: "Ответ разработчика: ",
+    st_new: "Новая", st_in_review: "На проверке", st_needs_changes: "Нужны правки", st_rejected: "Отклонена", st_published: "Опубликована", st_answered: "Отвечено",
+    submitHttps: "Ссылки должны начинаться с https://", submitSent: "Заявка отправлена! Она появилась в разделе «Мои проекты».", submitFail: "Ошибка отправки: ",
+    tkLoading: "Загрузка обращений…", tkNone: "Обращений пока нет.", tkFail: "Не удалось загрузить обращения: ", user: "Пользователь", dev: "Разработчик", chatFail: "Ошибка загрузки переписки: ",
+    replySent: "Ответ отправлен.", replyFail: "Не удалось отправить ответ: ", subsNone: "Заявок пока нет.", subsFail: "Ошибка загрузки заявок: ",
+    devNotePh: "Комментарий разработчика", saveStatus: "Сохранить статус", saveFail: "Не удалось сохранить: ", download: "Скачать", source: "Исходники", perms: "Разрешения: ", isUpdate: "Обновление", notes: "Заметки: "
+  },
+  en: {
+    hubTitle: "Deskify Community", hubIntro: "Account, author projects, release comments and developer tools — all in one place.",
+    navLabel: "Deskify sections", tabAccount: "Account", tabComments: "Release comments", tabSubmit: "Submit a plugin / theme", tabProjects: "My projects", tabAdmin: "Administration",
+    accTitle: "Deskify account", accIntro: "Sign in with Google or email. An account is needed to comment and to submit projects.",
+    google: "Continue with Google", email: "Email", password: "Password", login: "Sign in", register: "Create account", logout: "Sign out",
+    cmTitle: "Release comments", cmRelease: "Release", cmYour: "Your comment", cmPh: "Share your thoughts about the release…", cmSend: "Post comment",
+    smTitle: "Submit a plugin or theme", smIntro: "The submission is linked to your account and appears under “My projects”.",
+    kindPlugin: "Plugin", kindTheme: "Theme", fName: "Name", fId: "ID (latin letters, digits, - and _)", fVersion: "Version", fLicense: "License", fAuthor: "Author",
+    fContact: "Contact", fContactPh: "Email or Telegram", fDescEn: "Description in English", fDescRu: "Description in Russian (optional)",
+    fDownload: "Direct HTTPS link to the ZIP", fSource: "Source code (optional)", fNotes: "What changed / what to check",
+    fIsUpdate: "This is an update of an already published project", permsLegend: "Plugin permissions",
+    perm_tasks_read: "Read tasks", perm_notes_read: "Read notes", perm_reminders_read: "Read reminders", perm_files: "File access", perm_notifications: "Notifications", perm_network: "Network access",
+    fConsent: "I have the rights to this project and agree to its review.", fSend: "Submit", prTitle: "My projects",
+    adTitle: "Developer panel", adIntro: "Available only to the Deskify developer account.", adSubmissions: "Plugin and theme submissions", adSupport: "Support requests", adReply: "Reply to the user", adSend: "Send reply",
+    authLoading: "Checking sign-in…", authHint: "Sign in with Google or email.", authIn: "You are signed in to Deskify.", loginFirst: "Please sign in first.", needCreds: "Enter an email and a password of at least 6 characters.",
+    googleFail: "Google sign-in failed: ", loginFail: "Sign-in failed: ", regFail: "Registration failed: ", fbFail: "Could not load the sign-in service. Check your connection and reload the page.",
+    e_cred: "Wrong email or password.", e_inuse: "This email is already registered.", e_weak: "The password is too weak (at least 6 characters).", e_mail: "Invalid email address.",
+    e_many: "Too many attempts. Please try again later.", e_net: "No connection to the server.", e_denied: "You do not have permission for this action.", e_other: "Something went wrong.",
+    commentsLogin: "Sign in to view comments.", commentsLoading: "Loading comments…", commentsNone: "No comments yet. Be the first!", commentsFail: "Could not load comments.",
+    relLogin: "Sign in to read and write comments.", commentLen: "A comment must be 2 to 1500 characters long.", commentPosted: "Comment posted.", commentFail: "Could not post the comment: ",
+    del: "Delete", delAria: "Delete comment", delConfirm: "Delete this comment?", delFail: "Could not delete the comment: ", anon: "Deskify user",
+    relTitle: (v) => "Comments on release " + v, relPh: "Write a comment on this release…", relAria: "Release comment", send: "Send",
+    projLogin: "Sign in to see your submissions.", projLoading: "Loading…", projNone: "No projects yet. Send your first submission.", projFail: "Loading failed: ",
+    typePlugin: "Plugin: ", typeTheme: "Theme: ", noName: "Untitled", ver: "Version ", devAnswer: "Developer’s reply: ",
+    st_new: "New", st_in_review: "In review", st_needs_changes: "Needs changes", st_rejected: "Rejected", st_published: "Published", st_answered: "Answered",
+    submitHttps: "Links must start with https://", submitSent: "Submitted! It now appears under “My projects”.", submitFail: "Submit failed: ",
+    tkLoading: "Loading requests…", tkNone: "No requests yet.", tkFail: "Could not load requests: ", user: "User", dev: "Developer", chatFail: "Could not load the conversation: ",
+    replySent: "Reply sent.", replyFail: "Could not send the reply: ", subsNone: "No submissions yet.", subsFail: "Could not load submissions: ",
+    devNotePh: "Developer’s note", saveStatus: "Save status", saveFail: "Could not save: ", download: "Download", source: "Source", perms: "Permissions: ", isUpdate: "Update", notes: "Notes: "
+  }
+};
+const hubT = (k, ...a) => {
+  const v = (HUB[lang] && HUB[lang][k] != null) ? HUB[lang][k] : (HUB.ru[k] != null ? HUB.ru[k] : k);
+  return typeof v === "function" ? v(...a) : v;
+};
+function applyHubLang() {
+  document.querySelectorAll("[data-i]").forEach((n) => { n.textContent = hubT(n.dataset.i); });
+  document.querySelectorAll("[data-i-ph]").forEach((n) => { n.placeholder = hubT(n.dataset.iPh); });
+  document.querySelectorAll("[data-i-aria]").forEach((n) => { n.setAttribute("aria-label", hubT(n.dataset.iAria)); });
+}
+/* Черновики комментариев переживают перерисовку страницы (смена языка, загрузка события) */
+const commentDrafts = {};
 
 function parseVersion(v) { return String(v).split(".").map((p) => parseInt(p, 10) || 0); }
 function compareVersions(a, b) {
@@ -1230,8 +556,21 @@ function compareVersions(a, b) {
 }
 function formatDate(s) {
   if (!s) return "";
-  const d = new Date(s);
-  return isNaN(d) ? s : d.toLocaleDateString(L().locale, { day: "numeric", month: "long", year: "numeric" });
+  const d = parseAt(String(s));
+  return d ? d.toLocaleDateString(L().locale, { day: "numeric", month: "long", year: "numeric" }) : String(s);
+}
+/* размер из releases.json написан по-русски ("25.5 мб"); в английской версии переводим единицы */
+function sizeText(s) {
+  const v = t(s);
+  if (typeof v !== "string" || lang === "ru") return v || "";
+  return v.replace(/\s*гб\.?/i, " GB").replace(/\s*мб\.?/i, " MB").replace(/\s*кб\.?/i, " KB");
+}
+/* ссылка на скачивание: https, localhost или относительный путь; всё остальное (javascript:, data:) отбрасывается */
+function dlUrl(u) {
+  if (typeof u !== "string" || !u.trim()) return "";
+  const s = u.trim();
+  if (/^[a-z][a-z0-9+.-]*:/i.test(s)) return safeUrl(s);
+  return s;
 }
 
 /* ---- безопасные ссылки: только https (и http на localhost для проверки), всё остальное отбрасывается ---- */
@@ -1290,18 +629,22 @@ function renderUpcoming(u, releases, updaters) {
   return box;
 }
 
-/* Фото листаются только вручную: кнопки, стрелки, клик по краям */
+/* Фото листаются только вручную: кнопки, стрелки, клик по краям, свайп */
 function renderViewer(photos) {
   const fig = el("figure", "viewer");
   fig.tabIndex = 0;
   const img = el("img");
+  img.decoding = "async";
   const cap = el("figcaption");
   const prev = el("button", "chip", "◀"), next = el("button", "chip", "▶"), pos = el("span", "pos");
   prev.type = next.type = "button";
   prev.setAttribute("aria-label", L().prev);
   next.setAttribute("aria-label", L().next);
+  const stage = el("div", "stage");
   let i = 0;
   const show = () => {
+    stage.classList.remove("broken"); img.classList.remove("broken");
+    stage.dataset.broken = L().photoFail;
     img.src = photos[i].url;
     img.alt = photos[i].caption || "";
     cap.textContent = photos[i].caption;
@@ -1309,11 +652,22 @@ function renderViewer(photos) {
     pos.textContent = (i + 1) + " / " + photos.length;
     prev.disabled = i === 0;
     next.disabled = i === photos.length - 1;
+    if (photos[i + 1]) { const pre = new Image(); pre.src = photos[i + 1].url; }
   };
+  img.addEventListener("error", () => { stage.classList.add("broken"); img.classList.add("broken"); });
   const go = (d) => { const n = Math.max(0, Math.min(photos.length - 1, i + d)); if (n !== i) { i = n; show(); } };
   prev.addEventListener("click", () => go(-1));
   next.addEventListener("click", () => go(1));
+  let startX = null, swiped = false;
+  stage.addEventListener("pointerdown", (e) => { startX = e.clientX; swiped = false; });
+  stage.addEventListener("pointerup", (e) => {
+    if (startX == null) return;
+    const dx = e.clientX - startX; startX = null;
+    if (Math.abs(dx) > 40) { swiped = true; go(dx < 0 ? 1 : -1); }
+  });
+  stage.addEventListener("pointercancel", () => { startX = null; });
   img.addEventListener("click", (e) => {
+    if (swiped) { swiped = false; return; }
     const r = img.getBoundingClientRect(), x = (e.clientX - r.left) / (r.width || 1);
     if (x < 0.3) go(-1); else if (x > 0.7) go(1);
   });
@@ -1323,8 +677,7 @@ function renderViewer(photos) {
   });
   const bar = el("div", "bar");
   bar.append(prev, pos, next);
-  if (photos.length < 2) { prev.hidden = next.hidden = true; }
-  const stage = el("div", "stage");
+  bar.hidden = photos.length < 2;
   stage.append(img);
   fig.append(stage, bar, cap);
   show();
@@ -1402,8 +755,8 @@ function renderAbout(product, latest) {
 function renderReleaseComments(version) {
   const section = el("section", "release-comments");
   section.dataset.releaseVersion = String(version);
-  section.append(el("h3", null, "Комментарии к релизу " + version));
-  section.append(el("div", "release-comments-list", "Загрузка комментариев…"));
+  section.append(el("h3", null, hubT("relTitle", version)));
+  section.append(el("div", "release-comments-list", hubT("commentsLoading")));
   return section;
 }
 
@@ -1411,17 +764,17 @@ function render() {
   const data = DATA, product = data.product || {};
   const releases = (data.releases || []).slice().sort((a, b) => compareVersions(a.version, b.version));
   const app = $("app");
+  const firstRender = !render.done, scrollY = window.scrollY;
+  const openSet = new Set([...app.querySelectorAll("details[open]")].map((d) => d.dataset.version));
   app.textContent = "";
   stopTick();
+  window.__releaseVersions = releases.map((r) => r.version);
 
-  document.documentElement.lang = lang;
   document.title = product.name || "Deskify Workspace";
   $("brand-name").textContent = product.name || "";
-  if (product.logo) { $("logo").src = product.logo; $("logo").hidden = false; }
-  $("about-btn").textContent = L().about;
-  $("lang-btn").textContent = L().flag;
-  $("lang-btn").title = L().switchTo;
-  $("lang-btn").setAttribute("aria-label", L().switchTo);
+  const logo = $("logo");
+  if (product.logo) { logo.onerror = () => { logo.hidden = true; }; logo.src = product.logo; logo.hidden = false; }
+  applyChrome();
 
   const latest = releases[0];
   renderAbout(product, latest);
@@ -1445,13 +798,16 @@ function render() {
   if (updaters.length) tick = setInterval(() => { if (!updaters.every((f) => f())) stopTick(); }, 1000);
 
   const actions = el("div", "actions");
-  const btn = el("a", "btn", L().download + " " + latest.version);
-  btn.href = latest.download;
-  btn.setAttribute("download", "");
-  actions.append(btn);
-  const meta = [product.platform, latest.size].filter(Boolean).join(", ");
+  const latestUrl = dlUrl(latest.download);
+  if (latestUrl) {
+    const btn = el("a", "btn", L().download + " " + latest.version);
+    btn.href = latestUrl;
+    btn.setAttribute("download", "");
+    actions.append(btn);
+  }
+  const meta = [product.platform, sizeText(latest.size)].filter(Boolean).join(", ");
   if (meta) actions.append(el("span", "meta", meta));
-  app.append(actions);
+  if (actions.childNodes.length) app.append(actions);
 
   const evBox = renderEvent(EVENT);
   if (evBox) app.append(evBox);
@@ -1466,29 +822,54 @@ function render() {
     older.append(el("h2", null, L().older));
     releases.slice(1).forEach((r) => {
       const d = el("details");
+      d.dataset.version = r.version;
+      d.open = openSet.has(r.version);
       const s = el("summary");
       s.append(el("span", "v", r.version));
       if (r.date) s.append(el("span", "date", formatDate(r.date)));
-      const a = el("a", "dl", L().download);
-      a.href = r.download;
-      a.setAttribute("download", "");
-      a.addEventListener("click", (ev) => ev.stopPropagation());
-      s.append(a);
+      const oldUrl = dlUrl(r.download);
+      if (oldUrl) {
+        const a = el("a", "dl", L().download);
+        a.href = oldUrl;
+        a.setAttribute("download", "");
+        a.addEventListener("click", (ev) => ev.stopPropagation());
+        s.append(a);
+      }
       d.append(s, renderChanges(r.changes), renderReleaseComments(r.version));
       older.append(d);
     });
     app.append(older);
   }
+  render.done = true;
+  if (!firstRender) window.scrollTo(0, scrollY);
   window.dispatchEvent(new Event("deskify:rendered"));
+}
+
+/* подписи кнопок в шапке и язык документа; нужны и до загрузки releases.json */
+function applyChrome() {
+  document.documentElement.lang = lang;
+  $("about-btn").textContent = L().about;
+  $("lang-btn").textContent = L().flag;
+  $("lang-btn").title = L().switchTo;
+  $("lang-btn").setAttribute("aria-label", L().switchTo);
 }
 
 $("lang-btn").addEventListener("click", () => {
   lang = lang === "ru" ? "en" : "ru";
   try { localStorage.setItem("lang", lang); } catch (e) {}
+  applyChrome();
+  applyHubLang();
   if (DATA) render();
+  window.dispatchEvent(new Event("deskify:lang"));
 });
 $("about-btn").addEventListener("click", () => { if (DATA) $("about").showModal(); });
-$("about").addEventListener("click", (ev) => { if (ev.target === $("about")) $("about").close(); });
+/* закрываем только по клику на затемнение, а не по внутреннему отступу самого окна */
+$("about").addEventListener("click", (ev) => {
+  const d = $("about");
+  if (ev.target !== d) return;
+  const r = d.getBoundingClientRect();
+  if (ev.clientX < r.left || ev.clientX > r.right || ev.clientY < r.top || ev.clientY > r.bottom) d.close();
+});
 
 const getJson = (url) => fetch(url, { cache: "no-cache" }).then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); });
 
@@ -1498,201 +879,404 @@ getJson(BOARD_URL).then((e) => { EVENT = e; if (DATA) render(); }).catch(() => {
 getJson("releases.json")
   .then((d) => { DATA = d; render(); })
   .catch(() => {
-    $("about-btn").textContent = L().about;
-    $("lang-btn").textContent = L().flag;
     $("app").append(el("p", "notice", L().error));
   });
+
+applyChrome();
+applyHubLang();
 </script>
 
 <script type="module">
-import {initializeApp} from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js';
-import {getAuth,GoogleAuthProvider,signInWithPopup,signInWithEmailAndPassword,createUserWithEmailAndPassword,signOut,onAuthStateChanged} from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js';
-import {getFirestore,collection,addDoc,serverTimestamp,query,where,onSnapshot,doc,updateDoc,getDocs,deleteDoc} from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js';
+const $ = (id) => document.getElementById(id);
+const status = (id, msg) => { $(id).textContent = msg || ""; };
+const DEVELOPER_UID = "tfqKWSiGZmd7nnGWLzuxqz8lus23";
+const STATUSES = ["new", "in_review", "needs_changes", "rejected", "published"];
+const loc = () => (document.documentElement.lang === "en" ? "en-US" : "ru-RU");
+const FB = "https://www.gstatic.com/firebasejs/11.10.0/";
 
-const firebaseApp=initializeApp({
- apiKey:'AIzaSyBFzTGCKwB-Ny-x5hqjmOROYi0kXGFuVXY',
- authDomain:'workspace-1a69d.firebaseapp.com',
- projectId:'workspace-1a69d'
-});
-const auth=getAuth(firebaseApp), db=getFirestore(firebaseApp), provider=new GoogleAuthProvider();
-const DEVELOPER_UID='tfqKWSiGZmd7nnGWLzuxqz8lus23';
-const $=id=>document.getElementById(id);
-let activeUser=null, stopProjects=null, stopComments=null, stopAdmin=null, selectedTicket=null, stopTicketMessages=null;
-const status=(id,msg)=>{$(id).textContent=msg||'';};
-document.querySelectorAll('[data-hub-tab]').forEach(btn=>btn.addEventListener('click',()=>{
- document.querySelectorAll('[data-hub-tab]').forEach(b=>b.classList.toggle('active',b===btn));
- document.querySelectorAll('[data-hub-panel]').forEach(p=>p.hidden=p.dataset.hubPanel!==btn.dataset.hubTab);
- if(btn.dataset.hubTab==='comments') loadComments();
- if(btn.dataset.hubTab==='projects') loadProjects();
- if(btn.dataset.hubTab==='admin') loadAdmin();
-}));
-$('hubGoogle').addEventListener('click',async()=>{try{await signInWithPopup(auth,provider);}catch(e){status('hubAuthStatus','Ошибка Google-входа: '+e.message);}});
-async function emailAuth(register){const email=$('hubEmail').value.trim(),password=$('hubPassword').value;if(!email||password.length<6){status('hubAuthStatus','Введите почту и пароль не короче 6 символов.');return;}try{if(register)await createUserWithEmailAndPassword(auth,email,password);else await signInWithEmailAndPassword(auth,email,password);}catch(e){status('hubAuthStatus',(register?'Ошибка регистрации: ':'Ошибка входа: ')+e.message);}}
-$('hubLogin').addEventListener('click',()=>emailAuth(false));
-$('hubRegister').addEventListener('click',()=>emailAuth(true));
-$('hubLogout').addEventListener('click',()=>signOut(auth));
-onAuthStateChanged(auth,user=>{
- activeUser=user;
- $('hubSignedOut').hidden=!!user;$('hubSignedIn').hidden=!user;
- $('hubIdentity').textContent=user?(user.displayName||user.email||user.uid):'';
- $('adminTab').hidden=!user||user.uid!==DEVELOPER_UID;
- status('hubAuthStatus',user?'Вы вошли в Deskify.':'Войдите через Google или почту.');
- if(stopProjects){stopProjects();stopProjects=null;} if(stopComments){stopComments();stopComments=null;} if(stopAdmin){stopAdmin();stopAdmin=null;}
- if(typeof releaseCommentStops!=="undefined"){releaseCommentStops.forEach(x=>x.stop());releaseCommentStops.clear();syncReleaseComments();}
- if(user){loadProjects();loadComments();}
- else{$('hubProjects').textContent='Войдите в аккаунт, чтобы увидеть заявки.';$('hubComments').textContent='Войдите, чтобы просматривать комментарии.';}
-});
-function releaseVersions(){
- const select=$('hubRelease'); if(select.options.length)return;
- let versions=[]; try{versions=(window.DATA?.releases||[]).map(r=>r.version);}catch(e){}
- if(!versions.length){fetch('releases.json').then(r=>r.json()).then(d=>fillReleases(d.releases||[])).catch(()=>{});}
- else fillReleases(versions);
-}
-function fillReleases(items){const s=$('hubRelease');s.replaceChildren();items.forEach(v=>{const o=document.createElement('option');o.value=typeof v==='string'?v:v.version;o.textContent='Deskify '+o.value;s.append(o);});}
-releaseVersions();
-$('hubRelease').addEventListener('change',loadComments);
-function renderCommentItems(container, docs){
- container.replaceChildren();
- if(!docs.length){container.textContent='Пока нет комментариев. Будьте первым!';return;}
- docs.forEach(c=>{
-  const el=document.createElement('article');el.className='hub-comment';
-  const row=document.createElement('div');row.className='comment-row';
-  const h=document.createElement('strong');h.textContent=c.authorName||'Пользователь Deskify';
-  const meta=document.createElement('span');meta.className='hub-tag';meta.textContent=c.createdAt?.toDate?c.createdAt.toDate().toLocaleString():'';
-  row.append(h,meta);
-  if(activeUser&&(c.userId===activeUser.uid||activeUser.uid===DEVELOPER_UID)){
-   const del=document.createElement('button');del.type='button';del.className='comment-delete';del.textContent='Удалить';del.dataset.deleteComment=c.id;del.setAttribute('aria-label','Удалить свой комментарий');row.append(del);
-  }
-  const p=document.createElement('p');p.textContent=c.text||'';el.append(row,p);container.append(el);
- });
-}
-function loadComments(){
- if(!activeUser){$('hubComments').textContent='Войдите в аккаунт, чтобы просматривать комментарии.';return;}
- if(stopComments)stopComments();
- const version=$('hubRelease').value;if(!version)return;
- const q=query(collection(db,'release_comments'),where('releaseVersion','==',version));
- stopComments=onSnapshot(q,snap=>{
-  const docs=snap.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(a.createdAt?.toMillis?.()||0)-(b.createdAt?.toMillis?.()||0));
-  renderCommentItems($('hubComments'),docs);
- },e=>{$('hubComments').textContent='Не удалось загрузить комментарии: '+e.message;});
-}
+let activeUser = null, authReady = false, ready = false, activeTab = "account", selectedTicket = null;
+const subs = { projects: null, comments: null, admin: null, ticket: null };
+const unsub = (k) => { if (subs[k]) { try { subs[k](); } catch (e) {} subs[k] = null; } };
+const releaseCommentStops = new Map();          // раздел комментариев (DOM-элемент) -> функция отписки
+let fb = null;                                   // загруженные модули Firebase
+let auth = null, db = null, provider = null;
 
-const releaseCommentStops=new Map();
-function syncReleaseComments(){
- document.querySelectorAll('.release-comments[data-release-version]').forEach(section=>{
-  const version=section.dataset.releaseVersion;
-  const existing=releaseCommentStops.get(version);
-  if(existing&&existing.section===section)return;
-  if(existing){existing.stop();releaseCommentStops.delete(version);}
-  const list=section.querySelector('.release-comments-list');
-  // Повторный вызов после входа/выхода не должен добавлять ещё одну форму.
-  let forms=[...section.querySelectorAll('.release-comment-form')];
-  let form=forms.shift();
-  forms.forEach(extra=>extra.remove());
-  if(!form){
-   form=document.createElement('form');
-   form.className='release-comment-form';
-   form.innerHTML='<textarea maxlength="1500" minlength="2" placeholder="Напишите комментарий к этому релизу…" aria-label="Комментарий к релизу"></textarea><button type="submit">Отправить</button><div class="release-comment-status" role="status"></div>';
-   section.append(form);
-  }
-  const stop=onSnapshot(query(collection(db,'release_comments'),where('releaseVersion','==',version)),snap=>{
-   const docs=snap.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(a.createdAt?.toMillis?.()||0)-(b.createdAt?.toMillis?.()||0));
-   renderCommentItems(list,docs);
-  },()=>{list.textContent=activeUser?'Не удалось загрузить комментарии.':'Войдите в аккаунт, чтобы читать и писать комментарии.';});
-  releaseCommentStops.set(version,{stop,section});
- });
-}
-window.addEventListener('deskify:rendered',syncReleaseComments);
-syncReleaseComments();
-document.addEventListener('submit',async ev=>{
- const form=ev.target.closest('.release-comment-form');if(!form)return;ev.preventDefault();
- const section=form.closest('.release-comments'),text=form.querySelector('textarea').value.trim(),msg=form.querySelector('.release-comment-status');
- if(!activeUser){msg.textContent='Сначала войдите в аккаунт.';return;}
- if(text.length<2||text.length>1500){msg.textContent='Комментарий должен содержать от 2 до 1500 символов.';return;}
- try{await addDoc(collection(db,'release_comments'),{releaseVersion:section.dataset.releaseVersion,text,userId:activeUser.uid,authorName:activeUser.displayName||activeUser.email||'Пользователь Deskify',createdAt:serverTimestamp()});form.querySelector('textarea').value='';msg.textContent='Комментарий опубликован.';}
- catch(e){msg.textContent='Не удалось отправить комментарий: '+e.message;}
-});
-document.addEventListener('click',async ev=>{
- const button=ev.target.closest('[data-delete-comment]');if(!button)return;
- if(!activeUser)return;
- if(!confirm('Удалить этот комментарий?'))return;
- button.disabled=true;
- try{await deleteDoc(doc(db,'release_comments',button.dataset.deleteComment));}
- catch(e){button.disabled=false;alert('Не удалось удалить комментарий: '+e.message);}
-});
-$('hubSendComment').addEventListener('click',async()=>{
- if(!activeUser){status('hubCommentStatus','Сначала войдите в аккаунт.');return;}
- const text=$('hubCommentText').value.trim(),releaseVersion=$('hubRelease').value;
- if(text.length<2||text.length>1500){status('hubCommentStatus','Комментарий должен содержать от 2 до 1500 символов.');return;}
- try{await addDoc(collection(db,'release_comments'),{releaseVersion,text,userId:activeUser.uid,authorName:activeUser.displayName||activeUser.email||'Пользователь Deskify',createdAt:serverTimestamp()});$('hubCommentText').value='';status('hubCommentStatus','Комментарий опубликован.');}
- catch(e){status('hubCommentStatus','Не удалось отправить комментарий: '+e.message);}
-});
-$('hubSubmitForm').addEventListener('submit',async ev=>{
- ev.preventDefault();if(!activeUser){status('hubSubmitStatus','Сначала войдите в аккаунт.');return;}
- const val=id=>$(id).value.trim(),kind=document.querySelector('input[name="hubKind"]:checked').value;
- const downloadUrl=val('subDownload'),sourceUrl=val('subSource');
- if(!/^https:\/\/\S+$/.test(downloadUrl)|| (sourceUrl&&!/^https:\/\/\S+$/.test(sourceUrl))){status('hubSubmitStatus','Ссылки должны начинаться с https://');return;}
- const item={kind,name:val('subName'),itemId:val('subId'),version:val('subVersion'),license:val('subLicense'),author:val('subAuthor'),contact:val('subContact'),descriptionEn:val('subDescriptionEn'),descriptionRu:val('subDescriptionRu'),downloadUrl,sourceUrl,notes:val('subNotes'),permissions:[],userId:activeUser.uid,userEmail:activeUser.email||'',status:'new',createdAt:serverTimestamp(),updatedAt:serverTimestamp()};
- try{await addDoc(collection(db,'dev_submissions'),item);$('hubSubmitForm').reset();status('hubSubmitStatus','Заявка отправлена! Она появилась в разделе «Мои проекты».');loadProjects();}
- catch(e){status('hubSubmitStatus','Ошибка отправки: '+e.message);}
-});
-function loadProjects(){
- if(!activeUser){$('hubProjects').textContent='Войдите в аккаунт, чтобы увидеть заявки.';return;}
- if(stopProjects)stopProjects();
- $('hubProjects').textContent='Загрузка…';
- const q=query(collection(db,'dev_submissions'),where('userId','==',activeUser.uid));
- stopProjects=onSnapshot(q,snap=>{
-  const box=$('hubProjects');box.replaceChildren();const items=snap.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(b.createdAt?.toMillis?.()||0)-(a.createdAt?.toMillis?.()||0));
-  $('hubProjectCount').textContent=items.length;
-  if(!items.length){box.textContent='Пока нет проектов. Отправьте первую заявку.';return;}
-  items.forEach(item=>{const card=document.createElement('article');card.className='hub-card';const title=document.createElement('strong');title.textContent=(item.kind==='theme'?'Тема: ':'Плагин: ')+(item.name||'Без названия');const meta=document.createElement('p');meta.className='hub-muted';meta.textContent='Версия '+(item.version||'—')+' · '+({new:'Новая',in_review:'На проверке',needs_changes:'Нужны правки',rejected:'Отклонена',published:'Опубликована'}[item.status]||item.status||'Новая');card.append(title,meta);if(item.reviewNote){const note=document.createElement('p');note.textContent='Ответ разработчика: '+item.reviewNote;card.append(note);}box.append(card);});
- },e=>{$('hubProjects').textContent='Ошибка загрузки: '+e.message;});
-}
-let supportTicketsCache=[];
-async function loadSupportTickets(){
- if(!activeUser||activeUser.uid!==DEVELOPER_UID)return;
- const box=$('hubSupportTickets');box.textContent='Загрузка обращений…';
- try{
-  const snap=await getDocs(collection(db,'support_requests'));
-  supportTicketsCache=snap.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(b.createdAt?.toMillis?.()||0)-(a.createdAt?.toMillis?.()||0));
-  box.replaceChildren();
-  if(!supportTicketsCache.length){box.textContent='Обращений пока нет.';return;}
-  supportTicketsCache.forEach(t=>{
-   const b=document.createElement('button');b.className='hub-btn';b.style.display='block';b.style.width='100%';b.style.textAlign='left';b.style.margin='6px 0';
-   b.textContent=(t.name||'Пользователь')+' · '+(t.status||'new')+' · '+(t.message||'').slice(0,90);
-   b.addEventListener('click',()=>openSupportTicket(t));box.append(b);
+/* ---------- вкладки (работают даже без Firebase) ---------- */
+function switchTab(name) {
+  activeTab = name;
+  document.querySelectorAll("[data-hub-tab]").forEach((b) => {
+    const on = b.dataset.hubTab === name;
+    b.classList.toggle("active", on);
+    if (on) b.setAttribute("aria-current", "true"); else b.removeAttribute("aria-current");
   });
- }catch(e){box.textContent='Не удалось загрузить обращения: '+e.message;}
+  document.querySelectorAll("[data-hub-panel]").forEach((p) => { p.hidden = p.dataset.hubPanel !== name; });
+  refreshActiveTab();
 }
-function openSupportTicket(ticket){
- selectedTicket=ticket;$('hubSupportChat').hidden=false;
- if(stopTicketMessages)stopTicketMessages();
- const q=query(collection(db,'support_requests',ticket.id,'messages'));
- stopTicketMessages=onSnapshot(q,snap=>{
-  const box=$('hubSupportMessages');box.replaceChildren();
-  const msgs=snap.docs.map(d=>d.data()).sort((a,b)=>(a.createdAt?.toMillis?.()||0)-(b.createdAt?.toMillis?.()||0));
-  msgs.forEach(m=>{const p=document.createElement('p');p.textContent=(m.senderRole==='developer'?'Разработчик':'Пользователь')+': '+(m.text||'');box.append(p);});
- },e=>{$('hubSupportMessages').textContent='Ошибка загрузки переписки: '+e.message;});
+document.querySelectorAll("[data-hub-tab]").forEach((btn) => btn.addEventListener("click", () => switchTab(btn.dataset.hubTab)));
+function refreshActiveTab() {
+  if (!ready) return;
+  if (activeTab === "comments") loadComments();
+  else if (activeTab === "projects") loadProjects();
+  else if (activeTab === "admin") loadAdmin();
 }
-$('hubSupportSend').addEventListener('click',async()=>{
- if(!selectedTicket||!activeUser||activeUser.uid!==DEVELOPER_UID)return;
- const text=$('hubSupportReply').value.trim();if(!text)return;
- try{
-  await addDoc(collection(db,'support_requests',selectedTicket.id,'messages'),{text,senderUid:activeUser.uid,senderRole:'developer',createdAt:serverTimestamp()});
-  await updateDoc(doc(db,'support_requests',selectedTicket.id),{status:'answered',lastMessageAt:serverTimestamp(),lastSenderRole:'developer'});
-  $('hubSupportReply').value='';status('hubSupportStatus','Ответ отправлен.');
- }catch(e){status('hubSupportStatus','Не удалось отправить ответ: '+e.message);}
+
+/* ---------- список релизов для вкладки «Комментарии» ---------- */
+function fillReleases() {
+  const versions = window.__releaseVersions || [];
+  if (!versions.length) return;
+  const s = $("hubRelease"), cur = s.value;
+  if ([...s.options].map((o) => o.value).join("|") === versions.join("|")) return;
+  s.replaceChildren();
+  versions.forEach((v) => { const o = document.createElement("option"); o.value = v; o.textContent = "Deskify " + v; s.append(o); });
+  if (versions.includes(cur)) s.value = cur;
+  if (s.value !== cur && activeTab === "comments") loadComments();
+}
+
+/* ---------- статус входа ---------- */
+function renderAuthStatus() {
+  status("hubAuthStatus", !authReady ? hubT("authLoading") : activeUser ? hubT("authIn") : hubT("authHint"));
+}
+renderAuthStatus();
+const errText = (e) => {
+  const c = (e && e.code) || "";
+  if (/invalid-credential|wrong-password|user-not-found|invalid-login/.test(c)) return hubT("e_cred");
+  if (c === "auth/email-already-in-use") return hubT("e_inuse");
+  if (c === "auth/weak-password") return hubT("e_weak");
+  if (c === "auth/invalid-email") return hubT("e_mail");
+  if (c === "auth/too-many-requests") return hubT("e_many");
+  if (c === "auth/network-request-failed" || c === "unavailable") return hubT("e_net");
+  if (c === "permission-denied") return hubT("e_denied");
+  return (e && e.message) || hubT("e_other");
+};
+const rows = (snap) => snap.docs.map((d) => ({ id: d.id, ...d.data({ serverTimestamps: "estimate" }) }));
+const ms = (x) => (x && x.toMillis ? x.toMillis() : 0);
+const authorName = () => activeUser.displayName || activeUser.email || hubT("anon");
+const flash = (id, text, ttl = 4000) => { status(id, text); setTimeout(() => { if ($(id).textContent === text) status(id, ""); }, ttl); };
+
+/* ---------- комментарии ---------- */
+function renderCommentItems(container, docs) {
+  container.replaceChildren();
+  if (!docs.length) { container.textContent = hubT("commentsNone"); return; }
+  docs.forEach((c) => {
+    const art = document.createElement("article"); art.className = "hub-comment";
+    const row = document.createElement("div"); row.className = "comment-row";
+    const h = document.createElement("strong"); h.textContent = c.authorName || hubT("anon");
+    const meta = document.createElement("span"); meta.className = "hub-tag";
+    meta.textContent = c.createdAt && c.createdAt.toDate ? c.createdAt.toDate().toLocaleString(loc()) : "";
+    row.append(h, meta);
+    if (activeUser && (c.userId === activeUser.uid || activeUser.uid === DEVELOPER_UID)) {
+      const del = document.createElement("button"); del.type = "button"; del.className = "comment-delete";
+      del.textContent = hubT("del"); del.dataset.deleteComment = c.id; del.setAttribute("aria-label", hubT("delAria"));
+      row.append(del);
+    }
+    const p = document.createElement("p"); p.textContent = c.text || "";
+    art.append(row, p); container.append(art);
+  });
+}
+function commentsQuery(version) {
+  const { collection, query, where } = fb.F;
+  return query(collection(db, "release_comments"), where("releaseVersion", "==", version));
+}
+function loadComments() {
+  unsub("comments");
+  const box = $("hubComments");
+  if (!authReady) { box.textContent = hubT("commentsLoading"); return; }
+  if (!activeUser) { box.textContent = hubT("commentsLogin"); return; }
+  const version = $("hubRelease").value;
+  if (!version) { box.textContent = ""; return; }
+  box.textContent = hubT("commentsLoading");
+  subs.comments = fb.F.onSnapshot(commentsQuery(version),
+    (snap) => renderCommentItems(box, rows(snap).sort((a, b) => ms(a.createdAt) - ms(b.createdAt))),
+    () => { box.textContent = hubT("commentsFail"); });
+}
+$("hubRelease").addEventListener("change", () => { if (ready) loadComments(); });
+
+function ensureForm(section, version) {
+  const forms = [...section.querySelectorAll(".release-comment-form")];
+  let form = forms.shift();
+  forms.forEach((x) => x.remove());                     // повторный вызов не должен плодить формы
+  if (!form) {
+    form = document.createElement("form"); form.className = "release-comment-form";
+    const ta = document.createElement("textarea");
+    ta.maxLength = 1500; ta.minLength = 2; ta.placeholder = hubT("relPh"); ta.setAttribute("aria-label", hubT("relAria"));
+    ta.value = commentDrafts[version] || "";
+    const b = document.createElement("button"); b.type = "submit"; b.textContent = hubT("send");
+    const st = document.createElement("div"); st.className = "release-comment-status"; st.setAttribute("role", "status");
+    form.append(ta, b, st); section.append(form);
+  }
+}
+function syncReleaseComments() {
+  if (!ready) return;
+  releaseCommentStops.forEach((stop, sec) => { if (!sec.isConnected) { try { stop(); } catch (e) {} releaseCommentStops.delete(sec); } });
+  document.querySelectorAll(".release-comments[data-release-version]").forEach((section) => {
+    const version = section.dataset.releaseVersion, list = section.querySelector(".release-comments-list");
+    ensureForm(section, version);
+    if (releaseCommentStops.has(section)) return;
+    if (!authReady) { list.textContent = hubT("commentsLoading"); return; }
+    if (!activeUser) { list.textContent = hubT("relLogin"); return; }
+    const det = section.closest("details");
+    if (det && !det.open) {                              // старые версии грузим только когда их раскрыли
+      if (!det.dataset.cbound) { det.dataset.cbound = "1"; det.addEventListener("toggle", syncReleaseComments); }
+      return;
+    }
+    list.textContent = hubT("commentsLoading");
+    const stop = fb.F.onSnapshot(commentsQuery(version),
+      (snap) => renderCommentItems(list, rows(snap).sort((a, b) => ms(a.createdAt) - ms(b.createdAt))),
+      () => { list.textContent = hubT("commentsFail"); });
+    releaseCommentStops.set(section, stop);
+  });
+}
+function resetReleaseComments() {
+  releaseCommentStops.forEach((stop) => { try { stop(); } catch (e) {} });
+  releaseCommentStops.clear();
+  document.querySelectorAll(".release-comments-list").forEach((l) => { l.textContent = hubT("commentsLoading"); });
+  syncReleaseComments();
+}
+
+async function postComment(version, text) {
+  const { addDoc, collection, serverTimestamp } = fb.F;
+  await addDoc(collection(db, "release_comments"), { releaseVersion: version, text, userId: activeUser.uid, authorName: authorName(), createdAt: serverTimestamp() });
+}
+document.addEventListener("input", (ev) => {
+  const ta = ev.target.closest && ev.target.closest(".release-comment-form textarea");
+  if (!ta) return;
+  const sec = ta.closest(".release-comments");
+  if (sec) commentDrafts[sec.dataset.releaseVersion] = ta.value;
 });
-function loadAdmin(){
- if(!activeUser||activeUser.uid!==DEVELOPER_UID)return;
- loadSupportTickets();
- if(stopAdmin)stopAdmin();
- const q=query(collection(db,'dev_submissions'));
- stopAdmin=onSnapshot(q,snap=>{
-  const box=$('hubAdminSubmissions');box.replaceChildren();
-  snap.docs.forEach(d=>{const x={id:d.id,...d.data()},card=document.createElement('article');card.className='hub-card';const title=document.createElement('strong');title.textContent=(x.kind==='theme'?'Тема: ':'Плагин: ')+(x.name||'Без названия');const info=document.createElement('p');info.className='hub-muted';info.textContent=(x.userEmail||x.userId||'')+' · '+(x.version||'');const select=document.createElement('select');['new','in_review','needs_changes','rejected','published'].forEach(v=>{const o=document.createElement('option');o.value=v;o.textContent=v;o.selected=x.status===v;select.append(o);});const note=document.createElement('textarea');note.placeholder='Комментарий разработчика';note.value=x.reviewNote||'';note.className='hub-field';const save=document.createElement('button');save.className='hub-btn primary';save.textContent='Сохранить статус';save.addEventListener('click',async()=>{try{await updateDoc(doc(db,'dev_submissions',x.id),{status:select.value,reviewNote:note.value,updatedAt:serverTimestamp()});}catch(e){alert('Не удалось сохранить: '+e.message);}});card.append(title,info,select,note,save);box.append(card);});
-  if(!snap.size)box.textContent='Заявок пока нет.';
- },e=>{$('hubAdminSubmissions').textContent='Ошибка загрузки заявок: '+e.message;});
+document.addEventListener("submit", async (ev) => {
+  const form = ev.target.closest && ev.target.closest(".release-comment-form");
+  if (!form) return;
+  ev.preventDefault();
+  if (!ready) return;
+  const section = form.closest(".release-comments"), ta = form.querySelector("textarea"), btn = form.querySelector("button"), msg = form.querySelector(".release-comment-status");
+  const text = ta.value.trim(), version = section.dataset.releaseVersion;
+  if (!activeUser) { msg.textContent = hubT("loginFirst"); return; }
+  if (text.length < 2 || text.length > 1500) { msg.textContent = hubT("commentLen"); return; }
+  btn.disabled = true;
+  try {
+    await postComment(version, text);
+    ta.value = ""; delete commentDrafts[version];
+    msg.textContent = hubT("commentPosted"); const t0 = msg.textContent;
+    setTimeout(() => { if (msg.textContent === t0) msg.textContent = ""; }, 4000);
+  } catch (e) { msg.textContent = hubT("commentFail") + errText(e); }
+  finally { btn.disabled = false; }
+});
+document.addEventListener("click", async (ev) => {
+  const button = ev.target.closest && ev.target.closest("[data-delete-comment]");
+  if (!button || !activeUser || !ready) return;
+  if (!confirm(hubT("delConfirm"))) return;
+  button.disabled = true;
+  try { await fb.F.deleteDoc(fb.F.doc(db, "release_comments", button.dataset.deleteComment)); }
+  catch (e) { button.disabled = false; alert(hubT("delFail") + errText(e)); }
+});
+$("hubSendComment").addEventListener("click", async () => {
+  if (!ready) return;
+  if (!activeUser) { status("hubCommentStatus", hubT("loginFirst")); return; }
+  const text = $("hubCommentText").value.trim(), version = $("hubRelease").value, btn = $("hubSendComment");
+  if (!version) return;
+  if (text.length < 2 || text.length > 1500) { status("hubCommentStatus", hubT("commentLen")); return; }
+  btn.disabled = true;
+  try { await postComment(version, text); $("hubCommentText").value = ""; flash("hubCommentStatus", hubT("commentPosted")); }
+  catch (e) { status("hubCommentStatus", hubT("commentFail") + errText(e)); }
+  finally { btn.disabled = false; }
+});
+
+/* ---------- вход ---------- */
+async function emailAuth(register) {
+  const email = $("hubEmail").value.trim(), password = $("hubPassword").value;
+  if (!email || password.length < 6) { status("hubAuthStatus", hubT("needCreds")); return; }
+  const btns = [$("hubLogin"), $("hubRegister")]; btns.forEach((b) => { b.disabled = true; });
+  try {
+    if (register) await fb.Au.createUserWithEmailAndPassword(auth, email, password);
+    else await fb.Au.signInWithEmailAndPassword(auth, email, password);
+    $("hubPassword").value = "";
+  } catch (e) { status("hubAuthStatus", hubT(register ? "regFail" : "loginFail") + errText(e)); }
+  finally { btns.forEach((b) => { b.disabled = false; }); }
+}
+$("hubLogin").addEventListener("click", () => { if (ready) emailAuth(false); });
+$("hubRegister").addEventListener("click", () => { if (ready) emailAuth(true); });
+[$("hubEmail"), $("hubPassword")].forEach((i) => i.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); if (ready) emailAuth(false); } }));
+$("hubLogout").addEventListener("click", () => { if (ready) fb.Au.signOut(auth); });
+$("hubGoogle").addEventListener("click", async () => {
+  if (!ready) return;
+  try { await fb.Au.signInWithPopup(auth, provider); }
+  catch (e) {
+    if (e.code === "auth/popup-closed-by-user" || e.code === "auth/cancelled-popup-request") return;
+    if (e.code === "auth/popup-blocked") { try { await fb.Au.signInWithRedirect(auth, provider); return; } catch (e2) { e = e2; } }
+    status("hubAuthStatus", hubT("googleFail") + errText(e));
+  }
+});
+
+/* ---------- заявки автора ---------- */
+const kindOf = () => document.querySelector('input[name="hubKind"]:checked').value;
+function togglePerms() {
+  const plugin = kindOf() === "plugin";
+  $("hubPerms").hidden = !plugin;
+  if (!plugin) document.querySelectorAll('input[name="hubPerm"]').forEach((c) => { c.checked = false; });
+}
+document.querySelectorAll('input[name="hubKind"]').forEach((r) => r.addEventListener("change", togglePerms));
+$("hubSubmitForm").addEventListener("reset", () => setTimeout(togglePerms, 0));
+$("hubSubmitForm").addEventListener("submit", async (ev) => {
+  ev.preventDefault();
+  if (!ready) return;
+  if (!activeUser) { status("hubSubmitStatus", hubT("loginFirst")); return; }
+  const val = (id) => $(id).value.trim(), kind = kindOf();
+  const downloadUrl = val("subDownload"), sourceUrl = val("subSource");
+  if (!/^https:\/\/\S{4,}$/.test(downloadUrl) || (sourceUrl && !/^https:\/\/\S{4,}$/.test(sourceUrl))) { status("hubSubmitStatus", hubT("submitHttps")); return; }
+  const permissions = kind === "plugin" ? [...document.querySelectorAll('input[name="hubPerm"]:checked')].map((c) => c.value) : [];
+  /* Набор полей строго совпадает с firestore.rules (hasAll + hasOnly) — лишние поля отклоняются сервером */
+  const item = {
+    kind, name: val("subName"), itemId: val("subId"), version: val("subVersion"), author: val("subAuthor"), contact: val("subContact"),
+    descriptionEn: val("subDescriptionEn"), descriptionRu: val("subDescriptionRu"), permissions, downloadUrl, sourceUrl, license: val("subLicense"),
+    isUpdate: $("subIsUpdate").checked, notes: val("subNotes"), consent: $("subConsent").checked,
+    userId: activeUser.uid, userEmail: activeUser.email || "", status: "new", createdAt: fb.F.serverTimestamp()
+  };
+  const btn = $("hubSubmitBtn"); btn.disabled = true;
+  try {
+    await fb.F.addDoc(fb.F.collection(db, "dev_submissions"), item);
+    $("hubSubmitForm").reset(); status("hubSubmitStatus", hubT("submitSent"));
+  } catch (e) { status("hubSubmitStatus", hubT("submitFail") + errText(e)); }
+  finally { btn.disabled = false; }
+});
+const statusName = (s) => hubT("st_" + s) === "st_" + s ? (s || hubT("st_new")) : hubT("st_" + s);
+function loadProjects() {
+  unsub("projects");
+  const box = $("hubProjects");
+  if (!authReady) { box.textContent = hubT("projLoading"); return; }
+  if (!activeUser) { box.textContent = hubT("projLogin"); $("hubProjectCount").textContent = ""; return; }
+  box.textContent = hubT("projLoading");
+  const { collection, query, where } = fb.F;
+  subs.projects = fb.F.onSnapshot(query(collection(db, "dev_submissions"), where("userId", "==", activeUser.uid)), (snap) => {
+    box.replaceChildren();
+    const items = rows(snap).sort((a, b) => ms(b.createdAt) - ms(a.createdAt));
+    $("hubProjectCount").textContent = items.length;
+    if (!items.length) { box.textContent = hubT("projNone"); return; }
+    items.forEach((item) => {
+      const card = document.createElement("article"); card.className = "hub-card";
+      const title = document.createElement("strong"); title.textContent = hubT(item.kind === "theme" ? "typeTheme" : "typePlugin") + (item.name || hubT("noName"));
+      const meta = document.createElement("p"); meta.className = "hub-muted"; meta.textContent = hubT("ver") + (item.version || "—") + " · " + statusName(item.status);
+      card.append(title, meta);
+      if (item.reviewNote) { const note = document.createElement("p"); note.textContent = hubT("devAnswer") + item.reviewNote; card.append(note); }
+      box.append(card);
+    });
+  }, (e) => { box.textContent = hubT("projFail") + errText(e); });
+}
+
+/* ---------- панель разработчика ---------- */
+const isAdmin = () => !!activeUser && activeUser.uid === DEVELOPER_UID;
+const httpsLink = (u, label) => {
+  if (typeof u !== "string" || !/^https:\/\/\S+$/.test(u)) return null;
+  const a = document.createElement("a"); a.href = u; a.textContent = label; a.target = "_blank"; a.rel = "noopener noreferrer"; return a;
+};
+async function loadSupportTickets() {
+  if (!isAdmin()) return;
+  const box = $("hubSupportTickets"); box.textContent = hubT("tkLoading");
+  try {
+    const snap = await fb.F.getDocs(fb.F.collection(db, "support_requests"));
+    const list = rows(snap).sort((a, b) => ms(b.createdAt) - ms(a.createdAt));
+    box.replaceChildren();
+    if (!list.length) { box.textContent = hubT("tkNone"); return; }
+    list.forEach((t) => {
+      const b = document.createElement("button"); b.type = "button"; b.className = "hub-btn hub-ticket";
+      b.textContent = (t.name || hubT("user")) + " · " + statusName(t.status) + " · " + (t.message || "").slice(0, 90);
+      b.addEventListener("click", () => openSupportTicket(t)); box.append(b);
+    });
+  } catch (e) { box.textContent = hubT("tkFail") + errText(e); }
+}
+function openSupportTicket(ticket) {
+  selectedTicket = ticket; $("hubSupportChat").hidden = false; unsub("ticket");
+  subs.ticket = fb.F.onSnapshot(fb.F.query(fb.F.collection(db, "support_requests", ticket.id, "messages")), (snap) => {
+    const box = $("hubSupportMessages"); box.replaceChildren();
+    rows(snap).sort((a, b) => ms(a.createdAt) - ms(b.createdAt)).forEach((m) => {
+      const p = document.createElement("p"); p.style.whiteSpace = "pre-wrap";
+      p.textContent = (m.senderRole === "developer" ? hubT("dev") : hubT("user")) + ": " + (m.text || ""); box.append(p);
+    });
+  }, (e) => { $("hubSupportMessages").textContent = hubT("chatFail") + errText(e); });
+}
+$("hubSupportSend").addEventListener("click", async () => {
+  if (!ready || !selectedTicket || !isAdmin()) return;
+  const text = $("hubSupportReply").value.trim(); if (!text) return;
+  const btn = $("hubSupportSend"); btn.disabled = true;
+  const { addDoc, collection, updateDoc, doc, serverTimestamp } = fb.F;
+  try {
+    await addDoc(collection(db, "support_requests", selectedTicket.id, "messages"), { text, senderUid: activeUser.uid, senderRole: "developer", createdAt: serverTimestamp() });
+    await updateDoc(doc(db, "support_requests", selectedTicket.id), { status: "answered", lastMessageAt: serverTimestamp(), lastSenderRole: "developer" });
+    $("hubSupportReply").value = ""; flash("hubSupportStatus", hubT("replySent")); loadSupportTickets();
+  } catch (e) { status("hubSupportStatus", hubT("replyFail") + errText(e)); }
+  finally { btn.disabled = false; }
+});
+function submissionCard(x) {
+  const { updateDoc, doc, serverTimestamp } = fb.F;
+  const card = document.createElement("article"); card.className = "hub-card";
+  const title = document.createElement("strong"); title.textContent = hubT(x.kind === "theme" ? "typeTheme" : "typePlugin") + (x.name || hubT("noName")) + (x.itemId ? " (" + x.itemId + ")" : "");
+  const info = document.createElement("p"); info.className = "hub-muted";
+  info.textContent = (x.userEmail || x.userId || "") + " · " + hubT("ver") + (x.version || "") + (x.author ? " · " + x.author : "") + (x.contact ? " · " + x.contact : "") + (x.license ? " · " + x.license : "") + (x.isUpdate ? " · " + hubT("isUpdate") : "");
+  card.append(title, info);
+  const desc = document.createElement("p"); desc.textContent = x.descriptionEn || ""; if (desc.textContent) card.append(desc);
+  const links = document.createElement("p"); links.className = "hub-muted";
+  const a1 = httpsLink(x.downloadUrl, hubT("download")), a2 = httpsLink(x.sourceUrl, hubT("source"));
+  if (a1) links.append(a1); if (a1 && a2) links.append(" · "); if (a2) links.append(a2);
+  if (Array.isArray(x.permissions) && x.permissions.length) links.append((a1 || a2 ? " · " : "") + hubT("perms") + x.permissions.join(", "));
+  if (links.childNodes.length) card.append(links);
+  if (x.notes) { const n = document.createElement("p"); n.className = "hub-muted"; n.style.whiteSpace = "pre-wrap"; n.textContent = hubT("notes") + x.notes; card.append(n); }
+  const select = document.createElement("select");
+  STATUSES.forEach((v) => { const o = document.createElement("option"); o.value = v; o.textContent = statusName(v); o.selected = x.status === v; select.append(o); });
+  const note = document.createElement("textarea"); note.placeholder = hubT("devNotePh"); note.value = x.reviewNote || ""; note.maxLength = 1500;
+  const save = document.createElement("button"); save.type = "button"; save.className = "hub-btn primary"; save.textContent = hubT("saveStatus");
+  save.addEventListener("click", async () => {
+    save.disabled = true;
+    try { await updateDoc(doc(db, "dev_submissions", x.id), { status: select.value, reviewNote: note.value, updatedAt: serverTimestamp() }); }
+    catch (e) { alert(hubT("saveFail") + errText(e)); }
+    finally { save.disabled = false; }
+  });
+  card.append(select, note, save);
+  return card;
+}
+function loadAdmin() {
+  if (!isAdmin()) return;
+  loadSupportTickets();
+  unsub("admin");
+  const box = $("hubAdminSubmissions");
+  subs.admin = fb.F.onSnapshot(fb.F.query(fb.F.collection(db, "dev_submissions")), (snap) => {
+    /* не перерисовываем, пока админ печатает комментарий — иначе набранный текст пропадёт */
+    if (box.contains(document.activeElement) && document.activeElement.tagName === "TEXTAREA") return;
+    box.replaceChildren();
+    rows(snap).sort((a, b) => ms(b.createdAt) - ms(a.createdAt)).forEach((x) => box.append(submissionCard(x)));
+    if (!snap.size) box.textContent = hubT("subsNone");
+  }, (e) => { box.textContent = hubT("subsFail") + errText(e); });
+}
+
+/* ---------- события страницы ---------- */
+window.addEventListener("deskify:rendered", () => { fillReleases(); syncReleaseComments(); });
+window.addEventListener("deskify:lang", () => { renderAuthStatus(); if (ready) { refreshActiveTab(); if (activeUser) $("hubIdentity").textContent = activeUser.displayName || activeUser.email || activeUser.uid; } });
+fillReleases();
+togglePerms();
+
+/* ---------- Firebase подгружается динамически: если он недоступен, остальная страница работает ---------- */
+try {
+  const [A, Au, F] = await Promise.all([import(FB + "firebase-app.js"), import(FB + "firebase-auth.js"), import(FB + "firebase-firestore.js")]);
+  fb = { A, Au, F };
+  const app = A.initializeApp({ apiKey: "AIzaSyBFzTGCKwB-Ny-x5hqjmOROYi0kXGFuVXY", authDomain: "workspace-1a69d.firebaseapp.com", projectId: "workspace-1a69d" });
+  auth = Au.getAuth(app); db = F.getFirestore(app); provider = new Au.GoogleAuthProvider();
+  ready = true;
+  Au.onAuthStateChanged(auth, (user) => {
+    activeUser = user; authReady = true;
+    $("hubSignedOut").hidden = !!user; $("hubSignedIn").hidden = !user;
+    $("hubIdentity").textContent = user ? (user.displayName || user.email || user.uid) : "";
+    $("adminTab").hidden = !isAdmin();
+    Object.keys(subs).forEach(unsub);
+    selectedTicket = null; $("hubSupportChat").hidden = true; $("hubSupportMessages").replaceChildren();
+    if (!isAdmin() && activeTab === "admin") { switchTab("account"); }
+    renderAuthStatus();
+    resetReleaseComments();
+    refreshActiveTab();
+  });
+} catch (e) {
+  console.error("Deskify: Firebase не загрузился", e);
+  status("hubAuthStatus", hubT("fbFail"));
+  document.querySelectorAll(".release-comments-list").forEach((l) => { l.textContent = hubT("fbFail"); });
+  ["hubGoogle", "hubLogin", "hubRegister"].forEach((id) => { $(id).disabled = true; });
+  window.addEventListener("deskify:rendered", () => document.querySelectorAll(".release-comments-list").forEach((l) => { l.textContent = hubT("fbFail"); }));
 }
 </script>
 
