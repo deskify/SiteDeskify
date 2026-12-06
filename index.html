@@ -345,7 +345,8 @@ a.chip { text-decoration: none; display: inline-block; }
 .install .callout ol { margin-top: 8px; }
 .install .tg { margin: 14px 0 0; font-size: 15px; color: var(--muted); }
 .install .tg a { color: var(--accent); }
-#store { max-width: 900px; margin: 0 auto; padding: 0 24px; }
+#store, #tools { max-width: 900px; margin: 0 auto; padding: 0 24px; }
+#tools { margin-top: 52px; }
 .store-grid { display: grid; gap: 12px; grid-template-columns: repeat(2, minmax(0, 1fr)); margin-top: 14px; }
 .store-search { margin: 4px 0 0; }
 .store-card { display: flex; flex-direction: column; gap: 10px; min-width: 0; padding: 14px; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); }
@@ -361,8 +362,8 @@ a.chip { text-decoration: none; display: inline-block; }
 .swatch { display: inline-block; width: 12px; height: 12px; border-radius: 50%; border: 1px solid var(--line); vertical-align: -1px; margin-right: 5px; }
 .site-footer { text-align: center; color: var(--muted); font-size: 15px; padding: 0 24px 48px; }
 .site-footer a { color: var(--accent); }
-@media (max-width: 700px) { .store-grid { grid-template-columns: 1fr; } #store { padding: 0 20px; } }
-@media (max-width: 560px) { #store { padding: 0 16px; } .topbar { flex-wrap: wrap; } .install { padding: 16px; } }
+@media (max-width: 700px) { .store-grid { grid-template-columns: 1fr; } #store, #tools { padding: 0 20px; } }
+@media (max-width: 560px) { #store, #tools { padding: 0 16px; } .topbar { flex-wrap: wrap; } .install { padding: 16px; } }
 </style>
 </head>
 <body>
@@ -381,6 +382,8 @@ a.chip { text-decoration: none; display: inline-block; }
 <main id="app"></main>
 
 <section id="store" aria-label="Plugins and themes"></section>
+
+<section id="tools" aria-label="Tools"></section>
 
 <section id="deskify-hub">
   <h2 data-i="hubTitle">Deskify Community</h2>
@@ -447,6 +450,7 @@ a.chip { text-decoration: none; display: inline-block; }
       <fieldset class="wiz-step" data-step="3" hidden>
         <legend data-i="wz3">Файлы и права</legend>
         <p class="wiz-hint" data-i="wz3Hint">Ссылка на ZIP-архив, лицензия и разрешения, которые нужны плагину.</p>
+        <p class="wiz-hint" id="wizToolHint" hidden><a href="tools/theme-generator.html" target="_blank" rel="noopener" data-i="wizToolLink">Нет архива темы? Соберите его в конструкторе тем →</a></p>
         <label class="hub-field"><span data-i="fDownload">Прямая HTTPS-ссылка на ZIP</span><input id="subDownload" type="url" required maxlength="500" pattern="https://\S{4,}" placeholder="https://.../plugin.zip"></label>
         <label class="hub-field"><span data-i="fSource">Исходный код (необязательно)</span><input id="subSource" type="url" maxlength="500" pattern="https://\S{4,}" placeholder="https://..."></label>
         <label class="hub-field"><span data-i="fLicense">Лицензия</span><input id="subLicense" required maxlength="60" placeholder="MIT"></label>
@@ -541,6 +545,7 @@ a.chip { text-decoration: none; display: inline-block; }
   <section class="hub-panel" data-hub-panel="admin" id="hubAdminPanel" hidden>
     <h2 data-i="adTitle">Панель разработчика</h2>
     <p class="hub-muted" data-i="adIntro">Доступна только аккаунту разработчика Deskify.</p>
+    <p><a href="tools/store-builder.html" target="_blank" rel="noopener" data-i="adStoreTool">Открыть конструктор store.json →</a></p>
     <h3 data-i="adSubmissions">Заявки на плагины и темы</h3><div id="hubAdminSubmissions"></div><hr><h3 data-i="adSupport">Обращения в поддержку</h3><label class="hub-check"><input type="checkbox" id="hubSupportShowClosed"><span data-i="admShowClosed">Показывать закрытые</span></label><div id="hubSupportTickets"></div><div id="hubSupportChat" hidden><div class="hub-row"><span class="grow hub-muted" id="hubSupportInfo"></span><button type="button" class="hub-btn small" id="hubSupportClose" data-i="admClose">Закрыть обращение</button><button type="button" class="hub-btn small" id="hubSupportClear" data-i="admClear">Очистить чат</button><button type="button" class="hub-btn small hub-danger" id="hubSupportDelete" data-i="admDelete">Удалить обращение</button></div><p class="chat-closed" id="hubSupportClosedBanner" data-i="chatClosed" role="status" hidden>Чат закрыт</p><div id="hubSupportMessages" class="hub-card"></div><label class="hub-field"><span data-i="adReply">Ответ пользователю</span><textarea id="hubSupportReply" maxlength="3000"></textarea></label><button type="button" class="hub-btn primary" id="hubSupportSend" data-i="adSend">Отправить ответ</button><div id="hubSupportStatus" class="hub-status" role="status"></div></div>
     <hr><h3 data-i="msgTitle">Написать пользователю</h3>
     <label class="hub-field"><span data-i="msgSearch">Поиск по почте или имени</span><input id="hubMsgSearch" type="search" autocomplete="off"></label>
@@ -569,6 +574,9 @@ const UI = {
     soon: "Скоро", version: "Версия", releasing: "Выход", soonText: "Выход вот-вот состоится",
     units: { d: "дн", h: "ч", m: "мин", s: "сек" },
     tgLabel: "Telegram", tgText: "Новости и вопросы — Telegram-канал", install: "Как установить",
+    toolsTitle: "Инструменты", toolsIntro: "Конструкторы для авторов и тех, кто ведёт магазин. Работают прямо в браузере: ваши файлы никуда не отправляются.",
+    toolThemeName: "Конструктор тем", toolThemeDesc: "Соберите ZIP-пакет темы для Deskify 2.x: обои, акцентный цвет, эмбиент и проверка контраста (WCAG).",
+    toolStoreName: "Конструктор store.json", toolStoreDesc: "Редактор каталога магазина: добавляйте плагины и темы, проверяйте поля и читайте манифест из ZIP. Для тех, кто ведёт store.json.", toolOpen: "Открыть", toolRu: "",
     storeTitle: "Плагины и темы", storeIntro: "Каталог магазина: плагины и темы можно посмотреть и скачать вручную. Нужная версия приложения указана в карточке.",
     tabPlugins: "Плагины", tabThemes: "Темы", storeSearch: "Поиск по названию, автору и описанию", storeLoading: "Загружаем каталог…",
     storeError: "Не удалось загрузить каталог. Попробуйте позже.", storeNone: "Ничего не найдено.", storeDownload: "Скачать ZIP", storeAuthor: "Автор", storeMin: "приложение от", storePerms: "Разрешения: ",
@@ -583,6 +591,9 @@ const UI = {
     soon: "Coming soon", version: "Version", releasing: "Release", soonText: "Releasing any moment now",
     units: { d: "d", h: "h", m: "min", s: "s" },
     tgLabel: "Telegram", tgText: "News and questions — Telegram channel", install: "How to install",
+    toolsTitle: "Tools", toolsIntro: "Builders for authors and store maintainers. They run in your browser: your files are never uploaded anywhere.",
+    toolThemeName: "Theme builder", toolThemeDesc: "Build a theme ZIP package for Deskify 2.x: wallpapers, accent color, ambient and a contrast (WCAG) check.",
+    toolStoreName: "store.json builder", toolStoreDesc: "A catalog editor for the store: add plugins and themes, validate fields and read the manifest from a ZIP. For whoever maintains store.json.", toolOpen: "Open", toolRu: "Russian interface",
     storeTitle: "Plugins and themes", storeIntro: "Store catalog: you can browse plugins and themes and download them manually. The required app version is shown on each card.",
     tabPlugins: "Plugins", tabThemes: "Themes", storeSearch: "Search by name, author or description", storeLoading: "Loading the catalog…",
     storeError: "Could not load the catalog. Please try again later.", storeNone: "Nothing found.", storeDownload: "Download ZIP", storeAuthor: "Author", storeMin: "app", storePerms: "Permissions: ",
@@ -661,7 +672,8 @@ const HUB = {
     wizCount: (n, t) => "Шаг " + n + " из " + t, wz1: "О проекте", wz2: "Описание", wz3: "Файлы и права", wz4: "Автор и контакты", wz5: "Проверка",
     wz1Hint: "Выберите тип и дайте проекту название. Остальное — дальше, шаг за шагом.", wz2Hint: "Пара предложений о том, что делает проект. Английское описание обязательно, русское — по желанию.",
     wz3Hint: "Ссылка на ZIP-архив, лицензия и разрешения, которые нужны плагину.", wz4Hint: "Как вас называть и как с вами связаться, если появятся вопросы.",
-    wz5Hint: "Всё ли верно? Заявку можно будет удалить во вкладке «Мои проекты».", wzNext: "Далее", wzBack: "Назад", revNone: "нет", revYes: "да"
+    wz5Hint: "Всё ли верно? Заявку можно будет удалить во вкладке «Мои проекты».", wzNext: "Далее", wzBack: "Назад", revNone: "нет", revYes: "да",
+    wizToolLink: "Нет архива темы? Соберите его в конструкторе тем →", adStoreTool: "Открыть конструктор store.json →"
   },
   en: {
     hubTitle: "Deskify Community", hubIntro: "Account, author projects, release comments and developer tools — all in one place.",
@@ -714,7 +726,8 @@ const HUB = {
     wizCount: (n, t) => "Step " + n + " of " + t, wz1: "About the project", wz2: "Description", wz3: "Files and permissions", wz4: "Author and contacts", wz5: "Review",
     wz1Hint: "Choose the type and give the project a name. The rest comes next, step by step.", wz2Hint: "A couple of sentences about what the project does. The English description is required, Russian is optional.",
     wz3Hint: "A link to the ZIP archive, the license and the permissions the plugin needs.", wz4Hint: "What to call you and how to reach you if we have questions.",
-    wz5Hint: "Is everything correct? You can delete the submission later under “My projects”.", wzNext: "Next", wzBack: "Back", revNone: "none", revYes: "yes"
+    wz5Hint: "Is everything correct? You can delete the submission later under “My projects”.", wzNext: "Next", wzBack: "Back", revNone: "none", revYes: "yes",
+    wizToolLink: "No theme archive yet? Build one in the theme builder →", adStoreTool: "Open the store.json builder →"
   }
 };
 const hubT = (k, ...a) => {
@@ -842,6 +855,23 @@ function applyTelegram(product) {
   const top = $("tg-link"), foot = $("tg-foot");
   top.hidden = foot.hidden = !tg;
   if (tg) { top.href = foot.href = tg; top.textContent = L().tgLabel; foot.textContent = L().tgText; }
+}
+
+
+/* ---- Инструменты: конструкторы тем и store.json (отдельные страницы в tools/) ---- */
+function renderTools() {
+  const box = $("tools");
+  box.textContent = "";
+  box.append(el("h2", null, L().toolsTitle), el("p", "hub-muted", L().toolsIntro));
+  const grid = el("div", "store-grid");
+  [["theme-generator.html", L().toolThemeName, L().toolThemeDesc], ["store-builder.html", L().toolStoreName, L().toolStoreDesc]].forEach(([file, name, desc]) => {
+    const card = el("article", "store-card");
+    card.append(el("div", "store-name", name), el("p", "store-desc", desc));
+    if (L().toolRu) card.append(el("p", "store-meta", L().toolRu));
+    const a = el("a", "btn", L().toolOpen); a.href = "tools/" + file; card.append(a);
+    grid.append(card);
+  });
+  box.append(grid);
 }
 
 /* ---- Каталог плагинов и тем: store.json из репозитория магазина (относительные ссылки считаются от него) ---- */
@@ -1053,6 +1083,7 @@ $("lang-btn").addEventListener("click", () => {
   applyChrome();
   applyHubLang();
   renderStore();
+  renderTools();
   if (DATA) render();
   window.dispatchEvent(new Event("deskify:lang"));
 });
@@ -1076,6 +1107,7 @@ getJson("releases.json")
 applyChrome();
 applyHubLang();
 renderStore();
+renderTools();
 getJson(STORE_URL)
   .then((d) => {
     if (!d || typeof d !== "object") throw new Error("bad store.json");
@@ -1318,6 +1350,7 @@ const kindOf = () => document.querySelector('input[name="hubKind"]:checked').val
 function togglePerms() {
   const plugin = kindOf() === "plugin";
   $("hubPerms").hidden = !plugin;
+  $("wizToolHint").hidden = plugin;
   if (!plugin) document.querySelectorAll('input[name="hubPerm"]').forEach((c) => { c.checked = false; });
 }
 document.querySelectorAll('input[name="hubKind"]').forEach((r) => r.addEventListener("change", togglePerms));
