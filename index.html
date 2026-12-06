@@ -317,6 +317,22 @@ dialog .facts div { flex-wrap: wrap; }
 .hub-item.unread { border-left: 3px solid var(--accent); padding-left: 10px; }
 .hub-item p { margin: 4px 0 0; white-space: pre-wrap; overflow-wrap: anywhere; }
 a.chip { text-decoration: none; display: inline-block; }
+:root { --st-closed: var(--muted); }
+.st-closed { color: var(--st-closed); }
+.chat-closed { margin: 12px 0; padding: 10px 14px; border-radius: 10px; border: 1px solid var(--muted); background: color-mix(in srgb, var(--muted) 12%, transparent); color: var(--ink); font-weight: 600; font-size: 15px; }
+.wiz-head { margin: 4px 0 16px; }
+.wiz-count { font-size: 14px; color: var(--muted); margin-bottom: 8px; }
+.wiz-bar { height: 6px; border-radius: 999px; background: var(--line); overflow: hidden; }
+.wiz-bar span { display: block; height: 100%; width: 0; background: var(--accent); border-radius: inherit; transition: width .25s ease; }
+.wiz-step { border: 0; padding: 0; margin: 0; min-width: 0; }
+.wiz-step legend { padding: 0; font-size: 19px; font-weight: 600; margin-bottom: 4px; }
+.wiz-step .wiz-hint { margin: 0 0 12px; color: var(--muted); font-size: 15px; }
+.wiz-nav { display: flex; gap: 10px; margin-top: 18px; flex-wrap: wrap; }
+.wiz-review { margin: 0; }
+.wiz-review dt { color: var(--muted); font-size: 13px; margin-top: 8px; }
+.wiz-review dt:first-child { margin-top: 0; }
+.wiz-review dd { margin: 2px 0 0; overflow-wrap: anywhere; }
+@media (prefers-reduced-motion: reduce) { .wiz-bar span { transition: none; } }
 .hub-btn.small { padding: 5px 11px; min-height: 0 !important; font-size: 13px; }
 .hub-card .hub-row { margin-top: 8px; }
 .hub-card .hub-row .hub-btn { margin-top: 0; }
@@ -374,6 +390,7 @@ a.chip { text-decoration: none; display: inline-block; }
     <button type="button" data-hub-tab="comments" data-i="tabComments">Комментарии к релизам</button>
     <button type="button" data-hub-tab="submit" data-i="tabSubmit">Предложить плагин / тему</button>
     <button type="button" data-hub-tab="projects" data-i="tabProjects">Мои проекты</button>
+    <button type="button" data-hub-tab="help" id="helpTab"><span data-i="tabHelp">Помощь</span><span class="hub-badge" id="helpBadge" hidden></span></button>
     <button type="button" data-hub-tab="inbox" id="inboxTab" hidden><span data-i="tabInbox">Сообщения</span><span class="hub-badge" id="inboxBadge" hidden></span></button>
     <button type="button" data-hub-tab="notifs" id="notifTab" hidden><span data-i="tabNotifs">Уведомления</span><span class="hub-badge" id="notifBadge" hidden></span></button>
     <button type="button" data-hub-tab="admin" id="adminTab" data-i="tabAdmin" hidden>Администрирование</button>
@@ -406,33 +423,65 @@ a.chip { text-decoration: none; display: inline-block; }
   <section class="hub-panel" data-hub-panel="submit" hidden>
     <h2 data-i="smTitle">Предложить плагин или тему</h2>
     <p class="hub-muted" data-i="smIntro">Заявка будет привязана к вашему аккаунту и появится в разделе «Мои проекты».</p>
-    <form id="hubSubmitForm">
-      <div class="hub-kind"><label><input type="radio" name="hubKind" value="plugin" checked><span data-i="kindPlugin">Плагин</span></label><label><input type="radio" name="hubKind" value="theme"><span data-i="kindTheme">Тема</span></label></div>
-      <label class="hub-field"><span data-i="fName">Название</span><input id="subName" required minlength="2" maxlength="60"></label>
-      <div class="hub-grid">
-        <label class="hub-field"><span data-i="fId">ID (латиница, цифры, - и _)</span><input id="subId" required pattern="[a-z0-9][a-z0-9_\-]{1,39}" maxlength="40" autocapitalize="none" spellcheck="false"></label>
-        <label class="hub-field"><span data-i="fVersion">Версия</span><input id="subVersion" required pattern="[0-9]{1,4}\.[0-9]{1,4}\.[0-9]{1,4}" placeholder="1.0.0" inputmode="decimal"></label>
-        <label class="hub-field"><span data-i="fLicense">Лицензия</span><input id="subLicense" required maxlength="60" placeholder="MIT"></label>
-        <label class="hub-field"><span data-i="fAuthor">Автор</span><input id="subAuthor" required minlength="2" maxlength="60"></label>
-      </div>
-      <label class="hub-field"><span data-i="fContact">Контакт для связи</span><input id="subContact" required minlength="3" maxlength="120" data-i-ph="fContactPh" placeholder="Email или Telegram"></label>
-      <label class="hub-field"><span data-i="fDescEn">Описание на английском</span><textarea id="subDescriptionEn" required minlength="10" maxlength="600"></textarea></label>
-      <label class="hub-field"><span data-i="fDescRu">Описание на русском (необязательно)</span><textarea id="subDescriptionRu" maxlength="600"></textarea></label>
-      <label class="hub-field"><span data-i="fDownload">Прямая HTTPS-ссылка на ZIP</span><input id="subDownload" type="url" required maxlength="500" pattern="https://\S{4,}" placeholder="https://.../plugin.zip"></label>
-      <label class="hub-field"><span data-i="fSource">Исходный код (необязательно)</span><input id="subSource" type="url" maxlength="500" pattern="https://\S{4,}" placeholder="https://..."></label>
-      <fieldset class="hub-perms" id="hubPerms">
-        <legend data-i="permsLegend">Разрешения плагина</legend>
-        <label class="hub-check"><input type="checkbox" name="hubPerm" value="tasks:read"><span data-i="perm_tasks_read">Чтение задач</span></label>
-        <label class="hub-check"><input type="checkbox" name="hubPerm" value="notes:read"><span data-i="perm_notes_read">Чтение заметок</span></label>
-        <label class="hub-check"><input type="checkbox" name="hubPerm" value="reminders:read"><span data-i="perm_reminders_read">Чтение напоминаний</span></label>
-        <label class="hub-check"><input type="checkbox" name="hubPerm" value="files"><span data-i="perm_files">Работа с файлами</span></label>
-        <label class="hub-check"><input type="checkbox" name="hubPerm" value="notifications"><span data-i="perm_notifications">Уведомления</span></label>
-        <label class="hub-check"><input type="checkbox" name="hubPerm" value="network"><span data-i="perm_network">Доступ к сети</span></label>
+    <form id="hubSubmitForm" novalidate>
+      <div class="wiz-head"><div class="wiz-count" id="wizCount" aria-live="polite"></div><div class="wiz-bar" aria-hidden="true"><span id="wizBar"></span></div></div>
+
+      <fieldset class="wiz-step" data-step="1">
+        <legend data-i="wz1">О проекте</legend>
+        <p class="wiz-hint" data-i="wz1Hint">Выберите тип и дайте проекту название. Остальное — дальше, шаг за шагом.</p>
+        <div class="hub-kind"><label><input type="radio" name="hubKind" value="plugin" checked><span data-i="kindPlugin">Плагин</span></label><label><input type="radio" name="hubKind" value="theme"><span data-i="kindTheme">Тема</span></label></div>
+        <label class="hub-field"><span data-i="fName">Название</span><input id="subName" required minlength="2" maxlength="60"></label>
+        <div class="hub-grid">
+          <label class="hub-field"><span data-i="fId">ID (латиница, цифры, - и _)</span><input id="subId" required pattern="[a-z0-9][a-z0-9_\-]{1,39}" maxlength="40" autocapitalize="none" spellcheck="false"></label>
+          <label class="hub-field"><span data-i="fVersion">Версия</span><input id="subVersion" required pattern="[0-9]{1,4}\.[0-9]{1,4}\.[0-9]{1,4}" placeholder="1.0.0" inputmode="decimal"></label>
+        </div>
       </fieldset>
-      <label class="hub-field"><span data-i="fNotes">Что изменилось / что проверить</span><textarea id="subNotes" maxlength="1000"></textarea></label>
-      <label class="hub-check"><input id="subIsUpdate" type="checkbox"><span data-i="fIsUpdate">Это обновление уже опубликованного проекта</span></label>
-      <label class="hub-check"><input id="subConsent" type="checkbox" required><span data-i="fConsent">У меня есть права на этот проект, и я согласен на его проверку.</span></label>
-      <button class="hub-btn primary" id="hubSubmitBtn" type="submit" data-i="fSend">Отправить заявку</button>
+
+      <fieldset class="wiz-step" data-step="2" hidden>
+        <legend data-i="wz2">Описание</legend>
+        <p class="wiz-hint" data-i="wz2Hint">Пара предложений о том, что делает проект. Английское описание обязательно, русское — по желанию.</p>
+        <label class="hub-field"><span data-i="fDescEn">Описание на английском</span><textarea id="subDescriptionEn" required minlength="10" maxlength="600"></textarea></label>
+        <label class="hub-field"><span data-i="fDescRu">Описание на русском (необязательно)</span><textarea id="subDescriptionRu" maxlength="600"></textarea></label>
+      </fieldset>
+
+      <fieldset class="wiz-step" data-step="3" hidden>
+        <legend data-i="wz3">Файлы и права</legend>
+        <p class="wiz-hint" data-i="wz3Hint">Ссылка на ZIP-архив, лицензия и разрешения, которые нужны плагину.</p>
+        <label class="hub-field"><span data-i="fDownload">Прямая HTTPS-ссылка на ZIP</span><input id="subDownload" type="url" required maxlength="500" pattern="https://\S{4,}" placeholder="https://.../plugin.zip"></label>
+        <label class="hub-field"><span data-i="fSource">Исходный код (необязательно)</span><input id="subSource" type="url" maxlength="500" pattern="https://\S{4,}" placeholder="https://..."></label>
+        <label class="hub-field"><span data-i="fLicense">Лицензия</span><input id="subLicense" required maxlength="60" placeholder="MIT"></label>
+        <fieldset class="hub-perms" id="hubPerms">
+          <legend data-i="permsLegend">Разрешения плагина</legend>
+          <label class="hub-check"><input type="checkbox" name="hubPerm" value="tasks:read"><span data-i="perm_tasks_read">Чтение задач</span></label>
+          <label class="hub-check"><input type="checkbox" name="hubPerm" value="notes:read"><span data-i="perm_notes_read">Чтение заметок</span></label>
+          <label class="hub-check"><input type="checkbox" name="hubPerm" value="reminders:read"><span data-i="perm_reminders_read">Чтение напоминаний</span></label>
+          <label class="hub-check"><input type="checkbox" name="hubPerm" value="files"><span data-i="perm_files">Работа с файлами</span></label>
+          <label class="hub-check"><input type="checkbox" name="hubPerm" value="notifications"><span data-i="perm_notifications">Уведомления</span></label>
+          <label class="hub-check"><input type="checkbox" name="hubPerm" value="network"><span data-i="perm_network">Доступ к сети</span></label>
+        </fieldset>
+        <label class="hub-check"><input id="subIsUpdate" type="checkbox"><span data-i="fIsUpdate">Это обновление уже опубликованного проекта</span></label>
+      </fieldset>
+
+      <fieldset class="wiz-step" data-step="4" hidden>
+        <legend data-i="wz4">Автор и контакты</legend>
+        <p class="wiz-hint" data-i="wz4Hint">Как вас называть и как с вами связаться, если появятся вопросы.</p>
+        <label class="hub-field"><span data-i="fAuthor">Автор</span><input id="subAuthor" required minlength="2" maxlength="60"></label>
+        <label class="hub-field"><span data-i="fContact">Контакт для связи</span><input id="subContact" required minlength="3" maxlength="120" data-i-ph="fContactPh" placeholder="Email или Telegram"></label>
+        <label class="hub-field"><span data-i="fNotes">Что изменилось / что проверить</span><textarea id="subNotes" maxlength="1000"></textarea></label>
+      </fieldset>
+
+      <fieldset class="wiz-step" data-step="5" hidden>
+        <legend data-i="wz5">Проверка</legend>
+        <p class="wiz-hint" data-i="wz5Hint">Всё ли верно? Заявку можно будет удалить во вкладке «Мои проекты».</p>
+        <div class="hub-card"><dl class="wiz-review" id="wizReview"></dl></div>
+        <label class="hub-check"><input id="subConsent" type="checkbox" required><span data-i="fConsent">У меня есть права на этот проект, и я согласен на его проверку.</span></label>
+      </fieldset>
+
+      <div class="wiz-nav">
+        <button type="button" class="hub-btn" id="wizBack" data-i="wzBack" hidden>Назад</button>
+        <button type="button" class="hub-btn primary" id="wizNext" data-i="wzNext">Далее</button>
+        <button class="hub-btn primary" id="hubSubmitBtn" type="submit" data-i="fSend" hidden>Отправить заявку</button>
+      </div>
     </form>
     <div class="hub-status" id="hubSubmitStatus" role="status"></div>
   </section>
@@ -440,6 +489,42 @@ a.chip { text-decoration: none; display: inline-block; }
   <section class="hub-panel" data-hub-panel="projects" hidden>
     <h2><span data-i="prTitle">Мои проекты</span> <span id="hubProjectCount" class="hub-tag"></span></h2>
     <div id="hubProjects" class="hub-muted"></div>
+  </section>
+
+  <section class="hub-panel" data-hub-panel="help" hidden>
+    <h2 data-i="helpTitle">Помощь</h2>
+    <p class="hub-muted" data-i="helpIntro">Задайте вопрос или сообщите о проблеме — ответ появится здесь. Для обращений нужна регистрация.</p>
+    <div id="helpLogin" hidden>
+      <p data-i="helpNeedLogin">Чтобы написать в помощь, войдите или зарегистрируйтесь.</p>
+      <button type="button" class="hub-btn primary" id="helpToAccount" data-i="helpGoLogin">Войти или зарегистрироваться</button>
+    </div>
+    <div id="helpBody" hidden>
+      <div id="helpThread" hidden>
+        <button type="button" class="hub-btn small" id="helpBack" data-i="helpBack">← Все обращения</button>
+        <div class="hub-muted" id="helpThreadMeta" style="margin-top:10px"></div>
+        <div id="helpMessages" class="hub-card"></div>
+        <div id="helpReplyWrap">
+          <label class="hub-field"><span data-i="helpReply">Ваш ответ</span><textarea id="helpReply" maxlength="3000"></textarea></label>
+          <button type="button" class="hub-btn primary" id="helpReplySend" data-i="helpSend">Отправить</button>
+          <div class="hub-status" id="helpReplyStatus" role="status"></div>
+        </div>
+        <p class="chat-closed" id="helpClosedNote" data-i="helpClosedNote" role="status" hidden>Чат закрыт. Если вопрос остался, создайте новое обращение.</p>
+      </div>
+      <div id="helpListWrap">
+        <h3 data-i="helpMine">Мои обращения</h3>
+        <div id="helpList" class="hub-muted"></div>
+        <h3 data-i="helpNew">Новое обращение</h3>
+        <form id="helpForm">
+          <div class="hub-grid">
+            <label class="hub-field"><span data-i="helpName">Как к вам обращаться</span><input id="helpName" required minlength="2" maxlength="60"></label>
+            <label class="hub-field"><span data-i="helpVer">Версия приложения (необязательно)</span><input id="helpVer" maxlength="40" placeholder="1.5.0"></label>
+          </div>
+          <label class="hub-field"><span data-i="helpText">Ваш вопрос</span><textarea id="helpText" required maxlength="3000"></textarea></label>
+          <button type="submit" class="hub-btn primary" id="helpSubmit" data-i="helpSend">Отправить</button>
+        </form>
+        <div class="hub-status" id="helpStatus" role="status"></div>
+      </div>
+    </div>
   </section>
 
   <section class="hub-panel" data-hub-panel="inbox" hidden>
@@ -456,7 +541,7 @@ a.chip { text-decoration: none; display: inline-block; }
   <section class="hub-panel" data-hub-panel="admin" id="hubAdminPanel" hidden>
     <h2 data-i="adTitle">Панель разработчика</h2>
     <p class="hub-muted" data-i="adIntro">Доступна только аккаунту разработчика Deskify.</p>
-    <h3 data-i="adSubmissions">Заявки на плагины и темы</h3><div id="hubAdminSubmissions"></div><hr><h3 data-i="adSupport">Обращения в поддержку</h3><div id="hubSupportTickets"></div><div id="hubSupportChat" hidden><div id="hubSupportMessages" class="hub-card"></div><label class="hub-field"><span data-i="adReply">Ответ пользователю</span><textarea id="hubSupportReply" maxlength="3000"></textarea></label><button type="button" class="hub-btn primary" id="hubSupportSend" data-i="adSend">Отправить ответ</button><div id="hubSupportStatus" class="hub-status" role="status"></div></div>
+    <h3 data-i="adSubmissions">Заявки на плагины и темы</h3><div id="hubAdminSubmissions"></div><hr><h3 data-i="adSupport">Обращения в поддержку</h3><label class="hub-check"><input type="checkbox" id="hubSupportShowClosed"><span data-i="admShowClosed">Показывать закрытые</span></label><div id="hubSupportTickets"></div><div id="hubSupportChat" hidden><div class="hub-row"><span class="grow hub-muted" id="hubSupportInfo"></span><button type="button" class="hub-btn small" id="hubSupportClose" data-i="admClose">Закрыть обращение</button><button type="button" class="hub-btn small" id="hubSupportClear" data-i="admClear">Очистить чат</button><button type="button" class="hub-btn small hub-danger" id="hubSupportDelete" data-i="admDelete">Удалить обращение</button></div><p class="chat-closed" id="hubSupportClosedBanner" data-i="chatClosed" role="status" hidden>Чат закрыт</p><div id="hubSupportMessages" class="hub-card"></div><label class="hub-field"><span data-i="adReply">Ответ пользователю</span><textarea id="hubSupportReply" maxlength="3000"></textarea></label><button type="button" class="hub-btn primary" id="hubSupportSend" data-i="adSend">Отправить ответ</button><div id="hubSupportStatus" class="hub-status" role="status"></div></div>
     <hr><h3 data-i="msgTitle">Написать пользователю</h3>
     <label class="hub-field"><span data-i="msgSearch">Поиск по почте или имени</span><input id="hubMsgSearch" type="search" autocomplete="off"></label>
     <label class="hub-field"><span data-i="msgTo">Кому</span><select id="hubMsgTo"></select></label>
@@ -531,7 +616,7 @@ const HUB = {
     accTitle: "Аккаунт Deskify", accIntro: "Войдите через Google или электронную почту. Аккаунт нужен для комментариев и отправки проектов.",
     google: "Продолжить с Google", email: "Электронная почта", password: "Пароль", login: "Войти", register: "Создать аккаунт", logout: "Выйти",
     cmTitle: "Комментарии к релизам", cmRelease: "Релиз", cmYour: "Ваш комментарий", cmPh: "Поделитесь впечатлениями о релизе…", cmSend: "Отправить комментарий",
-    smTitle: "Предложить плагин или тему", smIntro: "Заявка будет привязана к вашему аккаунту и появится в разделе «Мои проекты».",
+    smTitle: "Предложить плагин или тему", smIntro: "Заполняйте по шагам — это займёт пару минут, назад можно вернуться в любой момент. Заявка привяжется к вашему аккаунту и появится в «Моих проектах».",
     kindPlugin: "Плагин", kindTheme: "Тема", fName: "Название", fId: "ID (латиница, цифры, - и _)", fVersion: "Версия", fLicense: "Лицензия", fAuthor: "Автор",
     fContact: "Контакт для связи", fContactPh: "Email или Telegram", fDescEn: "Описание на английском", fDescRu: "Описание на русском (необязательно)",
     fDownload: "Прямая HTTPS-ссылка на ZIP", fSource: "Исходный код (необязательно)", fNotes: "Что изменилось / что проверить",
@@ -563,7 +648,20 @@ const HUB = {
     msgTitle: "Написать пользователю", msgSearch: "Поиск по почте или имени", msgTo: "Кому", msgText: "Сообщение", msgSend: "Отправить", msgSent: "Сообщение отправлено.",
     msgFail: "Не удалось отправить: ", msgPick: "Выберите получателя.", msgEmpty: "Введите текст сообщения.", msgNoUsers: "Список пользователей пуст: люди попадают в него при следующем входе на сайт.", msgWrite: "Написать автору",
     prDelete: "Удалить проект", prDelConfirm: (n) => "Удалить проект «" + n + "»? Администратор получит уведомление.", prDelFail: "Не удалось удалить проект: ",
-    adCopy: "Запись для store.json", adCopied: "Скопировано.", adCopyFail: "Не удалось скопировать."
+    adCopy: "Запись для store.json", adCopied: "Скопировано.", adCopyFail: "Не удалось скопировать.",
+    tabHelp: "Помощь", helpTitle: "Помощь", helpIntro: "Задайте вопрос или сообщите о проблеме — ответ появится здесь. Для обращений нужна регистрация.",
+    helpNeedLogin: "Чтобы написать в помощь, войдите или зарегистрируйтесь.", helpGoLogin: "Войти или зарегистрироваться", helpMine: "Мои обращения", helpNone: "Обращений пока нет.",
+    helpNew: "Новое обращение", helpName: "Как к вам обращаться", helpVer: "Версия приложения (необязательно)", helpText: "Ваш вопрос", helpSend: "Отправить", helpReply: "Ваш ответ",
+    helpSent: "Обращение отправлено. Ответ появится здесь.", helpFail: "Не удалось отправить: ", helpNameLen: "Имя: от 2 до 60 символов.", helpTextLen: "Сообщение: от 1 до 3000 символов.",
+    helpBack: "← Все обращения", helpYou: "Вы", helpDevName: "Помощь Deskify", helpWaiting: "Ждёт ответа", helpAnswered: "Есть ответ", helpLoadFail: "Не удалось загрузить обращения: ", helpVerLine: "Версия приложения: ",
+    helpClosed: "Чат закрыт", helpClosedNote: "Чат закрыт. Если вопрос остался, создайте новое обращение.", chatClosed: "Чат закрыт", st_closed: "Закрыто",
+    admClose: "Закрыть обращение", admReopen: "Открыть снова", admClear: "Очистить чат", admDelete: "Удалить обращение", admShowClosed: "Показывать закрытые",
+    admClosedOk: "Обращение закрыто.", admReopened: "Обращение снова открыто.", admCleared: "Чат очищен.", admDeleted: "Обращение удалено.", admFail: "Не удалось выполнить: ",
+    admClearConfirm: "Удалить все сообщения этого обращения? Это нельзя отменить.", admDeleteConfirm: "Удалить обращение вместе с перепиской? Это нельзя отменить.",
+    wizCount: (n, t) => "Шаг " + n + " из " + t, wz1: "О проекте", wz2: "Описание", wz3: "Файлы и права", wz4: "Автор и контакты", wz5: "Проверка",
+    wz1Hint: "Выберите тип и дайте проекту название. Остальное — дальше, шаг за шагом.", wz2Hint: "Пара предложений о том, что делает проект. Английское описание обязательно, русское — по желанию.",
+    wz3Hint: "Ссылка на ZIP-архив, лицензия и разрешения, которые нужны плагину.", wz4Hint: "Как вас называть и как с вами связаться, если появятся вопросы.",
+    wz5Hint: "Всё ли верно? Заявку можно будет удалить во вкладке «Мои проекты».", wzNext: "Далее", wzBack: "Назад", revNone: "нет", revYes: "да"
   },
   en: {
     hubTitle: "Deskify Community", hubIntro: "Account, author projects, release comments and developer tools — all in one place.",
@@ -571,7 +669,7 @@ const HUB = {
     accTitle: "Deskify account", accIntro: "Sign in with Google or email. An account is needed to comment and to submit projects.",
     google: "Continue with Google", email: "Email", password: "Password", login: "Sign in", register: "Create account", logout: "Sign out",
     cmTitle: "Release comments", cmRelease: "Release", cmYour: "Your comment", cmPh: "Share your thoughts about the release…", cmSend: "Post comment",
-    smTitle: "Submit a plugin or theme", smIntro: "The submission is linked to your account and appears under “My projects”.",
+    smTitle: "Submit a plugin or theme", smIntro: "Fill it in step by step — it takes a couple of minutes and you can go back at any time. The submission is linked to your account and appears under “My projects”.",
     kindPlugin: "Plugin", kindTheme: "Theme", fName: "Name", fId: "ID (latin letters, digits, - and _)", fVersion: "Version", fLicense: "License", fAuthor: "Author",
     fContact: "Contact", fContactPh: "Email or Telegram", fDescEn: "Description in English", fDescRu: "Description in Russian (optional)",
     fDownload: "Direct HTTPS link to the ZIP", fSource: "Source code (optional)", fNotes: "What changed / what to check",
@@ -603,7 +701,20 @@ const HUB = {
     msgTitle: "Message a user", msgSearch: "Search by email or name", msgTo: "To", msgText: "Message", msgSend: "Send", msgSent: "Message sent.",
     msgFail: "Could not send: ", msgPick: "Choose a recipient.", msgEmpty: "Enter the message text.", msgNoUsers: "The user list is empty: people are added to it the next time they sign in on the site.", msgWrite: "Message the author",
     prDelete: "Delete project", prDelConfirm: (n) => "Delete the project “" + n + "”? The administrator will be notified.", prDelFail: "Could not delete the project: ",
-    adCopy: "store.json entry", adCopied: "Copied.", adCopyFail: "Could not copy."
+    adCopy: "store.json entry", adCopied: "Copied.", adCopyFail: "Could not copy.",
+    tabHelp: "Help", helpTitle: "Help", helpIntro: "Ask a question or report a problem — the reply will appear here. An account is required to contact help.",
+    helpNeedLogin: "Sign in or create an account to contact help.", helpGoLogin: "Sign in or sign up", helpMine: "My requests", helpNone: "No requests yet.",
+    helpNew: "New request", helpName: "Your name", helpVer: "App version (optional)", helpText: "Your message", helpSend: "Send", helpReply: "Your reply",
+    helpSent: "Sent. The reply will appear here.", helpFail: "Could not send: ", helpNameLen: "Name: 2 to 60 characters.", helpTextLen: "Message: 1 to 3000 characters.",
+    helpBack: "← All requests", helpYou: "You", helpDevName: "Deskify help", helpWaiting: "Awaiting reply", helpAnswered: "Answered", helpLoadFail: "Could not load requests: ", helpVerLine: "App version: ",
+    helpClosed: "Chat closed", helpClosedNote: "This chat is closed. If you still need help, create a new request.", chatClosed: "Chat closed", st_closed: "Closed",
+    admClose: "Close request", admReopen: "Reopen", admClear: "Clear chat", admDelete: "Delete request", admShowClosed: "Show closed",
+    admClosedOk: "Request closed.", admReopened: "Request reopened.", admCleared: "Chat cleared.", admDeleted: "Request deleted.", admFail: "Could not complete: ",
+    admClearConfirm: "Delete all messages of this request? This cannot be undone.", admDeleteConfirm: "Delete the request together with its conversation? This cannot be undone.",
+    wizCount: (n, t) => "Step " + n + " of " + t, wz1: "About the project", wz2: "Description", wz3: "Files and permissions", wz4: "Author and contacts", wz5: "Review",
+    wz1Hint: "Choose the type and give the project a name. The rest comes next, step by step.", wz2Hint: "A couple of sentences about what the project does. The English description is required, Russian is optional.",
+    wz3Hint: "A link to the ZIP archive, the license and the permissions the plugin needs.", wz4Hint: "What to call you and how to reach you if we have questions.",
+    wz5Hint: "Is everything correct? You can delete the submission later under “My projects”.", wzNext: "Next", wzBack: "Back", revNone: "none", revYes: "yes"
   }
 };
 const hubT = (k, ...a) => {
@@ -983,7 +1094,8 @@ const loc = () => (document.documentElement.lang === "en" ? "en-US" : "ru-RU");
 const FB = "https://www.gstatic.com/firebasejs/11.10.0/";
 
 let activeUser = null, authReady = false, ready = false, activeTab = "account", selectedTicket = null;
-const subs = { projects: null, comments: null, admin: null, ticket: null, inbox: null, notifs: null, support: null };
+const subs = { projects: null, comments: null, admin: null, ticket: null, inbox: null, notifs: null, support: null, help: null, helpThread: null };
+let helpDocs = [], helpOpen = "";
 let inboxDocs = [], notifDocs = [], supportNew = 0, usersList = [], composeTo = "", composeLabel = "";
 const inboxNew = new Set();
 const unsub = (k) => { if (subs[k]) { try { subs[k](); } catch (e) {} subs[k] = null; } };
@@ -1009,6 +1121,7 @@ function refreshActiveTab() {
   if (activeTab === "comments") loadComments();
   else if (activeTab === "projects") loadProjects();
   else if (activeTab === "admin") loadAdmin();
+  else if (activeTab === "help") renderHelp();
   else if (activeTab === "inbox") renderInbox();
   else if (activeTab === "notifs") renderNotifs();
 }
@@ -1208,9 +1321,53 @@ function togglePerms() {
   if (!plugin) document.querySelectorAll('input[name="hubPerm"]').forEach((c) => { c.checked = false; });
 }
 document.querySelectorAll('input[name="hubKind"]').forEach((r) => r.addEventListener("change", togglePerms));
-$("hubSubmitForm").addEventListener("reset", () => setTimeout(togglePerms, 0));
+
+/* ---------- Форма заявки по шагам ---------- */
+const WIZ_TOTAL = 5;
+let wizStep = 1;
+const wizFields = (n) => [...document.querySelectorAll('.wiz-step[data-step="' + n + '"] input, .wiz-step[data-step="' + n + '"] textarea')];
+function validateStep(n) {
+  for (const el of wizFields(n)) { if (!el.checkValidity()) { el.reportValidity(); return false; } }
+  return true;
+}
+function renderReview() {
+  const dl = $("wizReview"); dl.replaceChildren();
+  const val = (id) => $(id).value.trim();
+  const perms = [...document.querySelectorAll('input[name="hubPerm"]:checked')].map((c) => PERM_KEYS[c.value] ? hubT(PERM_KEYS[c.value]) : c.value).join(", ");
+  const items = [
+    [hubT("fName"), hubT(kindOf() === "theme" ? "kindTheme" : "kindPlugin") + ": " + val("subName")],
+    [hubT("fId"), val("subId")], [hubT("fVersion"), val("subVersion")], [hubT("fLicense"), val("subLicense")],
+    [hubT("fDescEn"), val("subDescriptionEn")], [hubT("fDescRu"), val("subDescriptionRu") || hubT("revNone")],
+    [hubT("fDownload"), val("subDownload")], [hubT("fSource"), val("subSource") || hubT("revNone")],
+  ];
+  if (kindOf() === "plugin") items.push([hubT("permsLegend"), perms || hubT("revNone")]);
+  items.push([hubT("fIsUpdate"), hubT($("subIsUpdate").checked ? "revYes" : "revNone")], [hubT("fAuthor"), val("subAuthor")], [hubT("fContact"), val("subContact")]);
+  if (val("subNotes")) items.push([hubT("fNotes"), val("subNotes")]);
+  items.forEach(([k, v]) => { const dt = document.createElement("dt"); dt.textContent = k; const dd = document.createElement("dd"); dd.textContent = v; dd.style.whiteSpace = "pre-wrap"; dl.append(dt, dd); });
+}
+function showStep(n, quiet) {
+  wizStep = Math.max(1, Math.min(WIZ_TOTAL, n));
+  document.querySelectorAll(".wiz-step").forEach((s) => { s.hidden = Number(s.dataset.step) !== wizStep; });
+  $("wizCount").textContent = hubT("wizCount", wizStep, WIZ_TOTAL) + " — " + hubT("wz" + wizStep);
+  $("wizBar").style.width = (wizStep / WIZ_TOTAL * 100) + "%";
+  $("wizBack").hidden = wizStep === 1; $("wizNext").hidden = wizStep === WIZ_TOTAL; $("hubSubmitBtn").hidden = wizStep !== WIZ_TOTAL;
+  if (wizStep === WIZ_TOTAL) renderReview();
+  if (!quiet) $("hubSubmitForm").scrollIntoView({ block: "nearest" });
+}
+function wizNext() { if (validateStep(wizStep)) showStep(wizStep + 1); }
+$("wizNext").addEventListener("click", wizNext);
+$("wizBack").addEventListener("click", () => showStep(wizStep - 1));
+$("hubSubmitForm").addEventListener("keydown", (e) => {
+  if (e.key !== "Enter" || e.target.tagName === "TEXTAREA" || e.target.tagName === "BUTTON") return;
+  e.preventDefault(); if (wizStep < WIZ_TOTAL) wizNext();
+});
+const firstInvalidStep = () => { for (let i = 1; i <= WIZ_TOTAL; i++) if (wizFields(i).some((el) => !el.checkValidity())) return i; return 0; };
+$("hubSubmitForm").addEventListener("reset", () => setTimeout(() => { togglePerms(); showStep(1, true); }, 0));
 $("hubSubmitForm").addEventListener("submit", async (ev) => {
   ev.preventDefault();
+  if (wizStep < WIZ_TOTAL) { wizNext(); return; }
+  const bad = firstInvalidStep();
+  if (bad) { showStep(bad); validateStep(bad); return; }
   if (!ready) return;
   if (!activeUser) { status("hubSubmitStatus", hubT("loginFirst")); return; }
   const val = (id) => $(id).value.trim(), kind = kindOf();
@@ -1265,13 +1422,14 @@ function loadProjects() {
 /* ---------- статусы, уведомления, сообщения ---------- */
 const statusBadge = (s) => {
   const b = document.createElement("span");
-  b.className = "st-badge st-" + (STATUSES.includes(s) || s === "answered" ? s : "new");
+  b.className = "st-badge st-" + (STATUSES.includes(s) || s === "answered" || s === "closed" ? s : "new");
   b.textContent = statusName(s); return b;
 };
 function setBadge(id, n) { const b = $(id); b.hidden = !n; b.textContent = n > 99 ? "99+" : String(n); }
 function updateBadges() {
   setBadge("inboxBadge", inboxDocs.filter((m) => !m.read).length);
   setBadge("notifBadge", notifDocs.filter((n) => !n.read).length + supportNew);
+  updateHelpBadge();
 }
 const fmtDate = (ts) => (ts && ts.toDate ? ts.toDate().toLocaleString(loc()) : "");
 function notifData(type, item) {
@@ -1447,6 +1605,101 @@ async function copyText(text) {
   let ok = false; try { ok = document.execCommand("copy"); } catch (e) {} ta.remove(); return ok;
 }
 
+/* ---------- Помощь: обращения пользователя (только после входа); данные — support_requests + messages ---------- */
+const helpMs = (d) => ms(d.lastMessageAt) || ms(d.createdAt);
+const seenKey = () => "deskifyHelpSeen:" + (activeUser ? activeUser.uid : "");
+const getSeen = () => { try { return JSON.parse(localStorage.getItem(seenKey()) || "{}"); } catch (e) { return {}; } };
+const setSeen = (id, v) => { try { const s = getSeen(); s[id] = v; localStorage.setItem(seenKey(), JSON.stringify(s)); } catch (e) {} };
+function helpUnread() { const s = getSeen(); return helpDocs.filter((d) => d.status === "answered" && (s[d.id] || 0) < helpMs(d)); }
+function updateHelpBadge() { setBadge("helpBadge", helpUnread().length); }
+function helpBadgeEl(d) {
+  const b = document.createElement("span"), ans = d.status === "answered", cl = d.status === "closed";
+  b.className = "st-badge " + (cl ? "st-closed" : ans ? "st-published" : "st-in_review"); b.textContent = hubT(cl ? "helpClosed" : ans ? "helpAnswered" : "helpWaiting"); return b;
+}
+function subscribeHelp() {
+  const { collection, query, where } = fb.F;
+  subs.help = fb.F.onSnapshot(query(collection(db, "support_requests"), where("userId", "==", activeUser.uid)), (snap) => {
+    helpDocs = rows(snap).sort((a, b) => helpMs(b) - helpMs(a));
+    if (helpOpen) { const cur = helpDocs.find((d) => d.id === helpOpen); if (cur) { setSeen(cur.id, helpMs(cur)); syncHelpReply(cur); } else closeHelpThread(); }
+    updateHelpBadge();
+    if (activeTab === "help") renderHelp();
+  }, (e) => { helpDocs = []; updateHelpBadge(); if (activeTab === "help") $("helpList").textContent = hubT("helpLoadFail") + errText(e); });
+}
+function renderHelp() {
+  const login = $("helpLogin"), body = $("helpBody");
+  if (!authReady) { login.hidden = body.hidden = true; return; }
+  login.hidden = !!activeUser; body.hidden = !activeUser;
+  if (!activeUser) return;
+  if (!$("helpName").value) $("helpName").value = (activeUser.displayName || (activeUser.email || "").split("@")[0] || "").slice(0, 60);
+  $("helpThread").hidden = !helpOpen; $("helpListWrap").hidden = !!helpOpen;
+  const box = $("helpList"); box.replaceChildren();
+  if (!helpDocs.length) box.textContent = hubT("helpNone");
+  const s = getSeen();
+  helpDocs.forEach((d) => {
+    const it = document.createElement("article"); it.className = "hub-item" + (d.status === "answered" && (s[d.id] || 0) < helpMs(d) ? " unread" : "");
+    const row = document.createElement("div"); row.className = "hub-row";
+    const t1 = document.createElement("strong"); t1.className = "grow"; t1.textContent = (d.message || "").slice(0, 80) || "…";
+    const when = document.createElement("span"); when.className = "hub-tag"; when.textContent = fmtDate(d.lastMessageAt || d.createdAt);
+    const open = document.createElement("button"); open.type = "button"; open.className = "hub-btn small"; open.dataset.helpOpen = d.id; open.textContent = "→";
+    open.setAttribute("aria-label", t1.textContent);
+    row.append(t1, helpBadgeEl(d), when, open); it.append(row); box.append(it);
+  });
+}
+function syncHelpReply(d) {
+  const closed = d.status === "closed";
+  $("helpReplyWrap").hidden = closed; $("helpClosedNote").hidden = !closed;
+}
+function closeHelpThread() { unsub("helpThread"); helpOpen = ""; if (activeTab === "help") renderHelp(); }
+function openHelpThread(id) {
+  const d = helpDocs.find((x) => x.id === id); if (!d) return;
+  helpOpen = id; setSeen(id, helpMs(d)); updateHelpBadge(); unsub("helpThread"); syncHelpReply(d);
+  $("helpThread").hidden = false; $("helpListWrap").hidden = true;
+  $("helpThreadMeta").textContent = d.appVersion && d.appVersion !== "site" ? hubT("helpVerLine") + d.appVersion : "";
+  const box = $("helpMessages"); box.textContent = "…";
+  subs.helpThread = fb.F.onSnapshot(fb.F.query(fb.F.collection(db, "support_requests", id, "messages")), (snap) => {
+    box.replaceChildren();
+    rows(snap).sort((a, b) => ms(a.createdAt) - ms(b.createdAt)).forEach((m) => {
+      const p = document.createElement("p"); p.style.whiteSpace = "pre-wrap";
+      const who = document.createElement("strong"); who.textContent = (m.senderRole === "developer" ? hubT("helpDevName") : hubT("helpYou")) + ": ";
+      p.append(who, m.text || ""); box.append(p);
+    });
+  }, (e) => { box.textContent = hubT("chatFail") + errText(e); });
+}
+document.addEventListener("click", (ev) => {
+  const b = ev.target.closest && ev.target.closest("[data-help-open]");
+  if (b && ready) openHelpThread(b.dataset.helpOpen);
+});
+$("helpBack").addEventListener("click", () => { closeHelpThread(); });
+$("helpToAccount").addEventListener("click", () => switchTab("account"));
+$("helpForm").addEventListener("submit", async (ev) => {
+  ev.preventDefault();
+  if (!ready) return;
+  if (!activeUser) { status("helpStatus", hubT("loginFirst")); return; }
+  const name = $("helpName").value.trim(), text = $("helpText").value.trim(), ver = $("helpVer").value.trim();
+  if (name.length < 2 || name.length > 60) { status("helpStatus", hubT("helpNameLen")); return; }
+  if (!text || text.length > 3000) { status("helpStatus", hubT("helpTextLen")); return; }
+  const btn = $("helpSubmit"); btn.disabled = true;
+  const { writeBatch, doc, collection, serverTimestamp } = fb.F, batch = writeBatch(db);
+  const ref = doc(collection(db, "support_requests"));
+  batch.set(ref, { name, message: text, appVersion: ver || "site", installationId: "site", userId: activeUser.uid, status: "new", createdAt: serverTimestamp() });
+  batch.set(doc(collection(db, "support_requests", ref.path.split("/").pop(), "messages")), { text, senderUid: activeUser.uid, senderRole: "user", createdAt: serverTimestamp() });
+  try { await batch.commit(); $("helpText").value = ""; flash("helpStatus", hubT("helpSent")); }
+  catch (e) { status("helpStatus", hubT("helpFail") + errText(e)); }
+  finally { btn.disabled = false; }
+});
+$("helpReplySend").addEventListener("click", async () => {
+  if (!ready || !activeUser || !helpOpen) return;
+  const text = $("helpReply").value.trim();
+  if (!text || text.length > 3000) { status("helpReplyStatus", hubT("helpTextLen")); return; }
+  const btn = $("helpReplySend"); btn.disabled = true;
+  const { writeBatch, doc, collection, serverTimestamp } = fb.F, batch = writeBatch(db);
+  batch.set(doc(collection(db, "support_requests", helpOpen, "messages")), { text, senderUid: activeUser.uid, senderRole: "user", createdAt: serverTimestamp() });
+  batch.update(doc(db, "support_requests", helpOpen), { status: "new", lastMessageAt: serverTimestamp(), lastSenderRole: "user" });
+  try { await batch.commit(); $("helpReply").value = ""; status("helpReplyStatus", ""); }
+  catch (e) { status("helpReplyStatus", hubT("helpFail") + errText(e)); }
+  finally { btn.disabled = false; }
+});
+
 /* ---------- панель разработчика ---------- */
 const isAdmin = () => !!activeUser && activeUser.uid === DEVELOPER_UID;
 const httpsLink = (u, label) => {
@@ -1458,7 +1711,8 @@ async function loadSupportTickets() {
   const box = $("hubSupportTickets"); box.textContent = hubT("tkLoading");
   try {
     const snap = await fb.F.getDocs(fb.F.collection(db, "support_requests"));
-    const list = rows(snap).sort((a, b) => ms(b.createdAt) - ms(a.createdAt));
+    const showClosed = $("hubSupportShowClosed").checked;
+    const list = rows(snap).filter((t) => showClosed || t.status !== "closed").sort((a, b) => (ms(b.lastMessageAt) || ms(b.createdAt)) - (ms(a.lastMessageAt) || ms(a.createdAt)));
     box.replaceChildren();
     if (!list.length) { box.textContent = hubT("tkNone"); return; }
     list.forEach((t) => {
@@ -1470,6 +1724,7 @@ async function loadSupportTickets() {
 }
 function openSupportTicket(ticket) {
   selectedTicket = ticket; $("hubSupportChat").hidden = false; unsub("ticket");
+  refreshSelectedTicket();
   subs.ticket = fb.F.onSnapshot(fb.F.query(fb.F.collection(db, "support_requests", ticket.id, "messages")), (snap) => {
     const box = $("hubSupportMessages"); box.replaceChildren();
     rows(snap).sort((a, b) => ms(a.createdAt) - ms(b.createdAt)).forEach((m) => {
@@ -1479,7 +1734,7 @@ function openSupportTicket(ticket) {
   }, (e) => { $("hubSupportMessages").textContent = hubT("chatFail") + errText(e); });
 }
 $("hubSupportSend").addEventListener("click", async () => {
-  if (!ready || !selectedTicket || !isAdmin()) return;
+  if (!ready || !selectedTicket || !isAdmin() || selectedTicket.status === "closed") return;
   const text = $("hubSupportReply").value.trim(); if (!text) return;
   const btn = $("hubSupportSend"); btn.disabled = true;
   const { addDoc, collection, updateDoc, doc, serverTimestamp } = fb.F;
@@ -1490,6 +1745,55 @@ $("hubSupportSend").addEventListener("click", async () => {
   } catch (e) { status("hubSupportStatus", hubT("replyFail") + errText(e)); }
   finally { btn.disabled = false; }
 });
+
+/* Управление обращением: закрыть / открыть, очистить чат, удалить */
+function refreshSelectedTicket() {
+  const t = selectedTicket; if (!t) return;
+  $("hubSupportClose").textContent = hubT(t.status === "closed" ? "admReopen" : "admClose");
+  $("hubSupportInfo").textContent = statusName(t.status) + (t.appVersion ? " · " + hubT("helpVerLine") + t.appVersion : "");
+  const closed = t.status === "closed";
+  $("hubSupportClosedBanner").hidden = !closed;
+  $("hubSupportReply").closest("label").hidden = closed; $("hubSupportSend").hidden = closed;
+}
+async function deleteRefs(refs) {
+  for (let i = 0; i < refs.length; i += 450) {
+    const b = fb.F.writeBatch(db); refs.slice(i, i + 450).forEach((r) => b.delete(r)); await b.commit();
+  }
+}
+const ticketMessageRefs = async (id) => {
+  const snap = await fb.F.getDocs(fb.F.collection(db, "support_requests", id, "messages"));
+  return snap.docs.map((d) => fb.F.doc(db, "support_requests", id, "messages", d.id));
+};
+$("hubSupportShowClosed").addEventListener("change", () => { if (ready) loadSupportTickets(); });
+$("hubSupportClose").addEventListener("click", async () => {
+  if (!ready || !selectedTicket || !isAdmin()) return;
+  const btn = $("hubSupportClose"), wasClosed = selectedTicket.status === "closed", next = wasClosed ? "new" : "closed";
+  btn.disabled = true;
+  try {
+    await fb.F.updateDoc(fb.F.doc(db, "support_requests", selectedTicket.id), { status: next });
+    selectedTicket = { ...selectedTicket, status: next }; refreshSelectedTicket();
+    flash("hubSupportStatus", hubT(wasClosed ? "admReopened" : "admClosedOk")); loadSupportTickets();
+  } catch (e) { status("hubSupportStatus", hubT("admFail") + errText(e)); }
+  finally { btn.disabled = false; }
+});
+$("hubSupportClear").addEventListener("click", async () => {
+  if (!ready || !selectedTicket || !isAdmin() || !confirm(hubT("admClearConfirm"))) return;
+  const btn = $("hubSupportClear"); btn.disabled = true;
+  try { await deleteRefs(await ticketMessageRefs(selectedTicket.id)); flash("hubSupportStatus", hubT("admCleared")); }
+  catch (e) { status("hubSupportStatus", hubT("admFail") + errText(e)); }
+  finally { btn.disabled = false; }
+});
+$("hubSupportDelete").addEventListener("click", async () => {
+  if (!ready || !selectedTicket || !isAdmin() || !confirm(hubT("admDeleteConfirm"))) return;
+  const btn = $("hubSupportDelete"), id = selectedTicket.id; btn.disabled = true;
+  try {
+    await deleteRefs([...(await ticketMessageRefs(id)), fb.F.doc(db, "support_requests", id)]);
+    unsub("ticket"); selectedTicket = null; $("hubSupportChat").hidden = true; $("hubSupportMessages").replaceChildren();
+    flash("hubSupportStatus", hubT("admDeleted")); loadSupportTickets();
+  } catch (e) { status("hubSupportStatus", hubT("admFail") + errText(e)); }
+  finally { btn.disabled = false; }
+});
+
 function submissionCard(x) {
   const { updateDoc, doc, serverTimestamp } = fb.F;
   const card = document.createElement("article"); card.className = "hub-card";
@@ -1541,9 +1845,10 @@ function loadAdmin() {
 
 /* ---------- события страницы ---------- */
 window.addEventListener("deskify:rendered", () => { fillReleases(); syncReleaseComments(); });
-window.addEventListener("deskify:lang", () => { renderAuthStatus(); if (ready) { fillUserSelect(); refreshActiveTab(); if (activeUser) $("hubIdentity").textContent = activeUser.displayName || activeUser.email || activeUser.uid; } });
+window.addEventListener("deskify:lang", () => { renderAuthStatus(); showStep(wizStep, true); if (ready) { fillUserSelect(); refreshActiveTab(); if (activeUser) $("hubIdentity").textContent = activeUser.displayName || activeUser.email || activeUser.uid; } });
 fillReleases();
 togglePerms();
+showStep(1, true);
 
 /* ---------- Firebase подгружается динамически: если он недоступен, остальная страница работает ---------- */
 try {
@@ -1559,11 +1864,12 @@ try {
     $("adminTab").hidden = !isAdmin();
     Object.keys(subs).forEach(unsub);
     selectedTicket = null; $("hubSupportChat").hidden = true; $("hubSupportMessages").replaceChildren();
-    inboxDocs = []; notifDocs = []; supportNew = 0; usersList = []; composeTo = ""; inboxNew.clear();
+    inboxDocs = []; notifDocs = []; supportNew = 0; usersList = []; composeTo = ""; inboxNew.clear(); helpDocs = []; helpOpen = "";
     $("inboxTab").hidden = !user; $("notifTab").hidden = !isAdmin(); updateBadges();
     if (user) {
       fb.F.setDoc(fb.F.doc(db, "users", user.uid), { email: user.email || "", displayName: user.displayName || "", updatedAt: fb.F.serverTimestamp() }).catch(() => {});
       subscribeInbox();
+      subscribeHelp();
       if (isAdmin()) subscribeAdmin();
     }
     if (((activeTab === "admin" || activeTab === "notifs") && !isAdmin()) || (activeTab === "inbox" && !user)) { switchTab("account"); }
