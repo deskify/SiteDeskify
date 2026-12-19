@@ -1106,6 +1106,7 @@ function showSiteToast(text, type) {
 
 /* ---- Инструменты: конструкторы живут внутри этого файла (iframe srcdoc), исходники — в #tools-bundle ---- */
 let TOOLS = null, toolCur = "", toolAdmin = false;
+window.addEventListener("error", (e) => { window.__toolErr = (e.message || "") + (e.lineno ? " (стр. " + e.lineno + ")" : ""); });
 function toolBundle() { if (!TOOLS) TOOLS = JSON.parse(document.getElementById("tools-bundle").textContent); return TOOLS; }
 function loadTool(name) {
   const B = toolBundle(), fr = $("toolFrame");
@@ -1119,8 +1120,13 @@ function loadTool(name) {
   if (open.dataset.u) URL.revokeObjectURL(open.dataset.u);
   open.dataset.u = url; open.href = url; open.textContent = document.documentElement.lang === "en" ? "Open in a new tab" : "Открыть в отдельной вкладке";
   let loaded = false;
-  setTimeout(() => { if (!loaded && toolCur === name) { fr.removeAttribute("srcdoc"); fr.src = url; } }, 3000);
+  let diag = $("toolDiag");
+  if (!diag) { diag = document.createElement("small"); diag.id = "toolDiag"; diag.className = "hub-muted"; diag.style.cssText = "display:block;margin:0 0 8px"; fr.parentNode.insertBefore(diag, fr); }
+  const say = (x) => { diag.textContent = "Сборка 2026-12-19b · " + x + (window.__toolErr ? " · ошибка: " + window.__toolErr : ""); };
+  say("окно загружается…");
+  setTimeout(() => { if (!loaded && toolCur === name) { say("окно не загрузилось, запасной способ"); fr.removeAttribute("srcdoc"); fr.src = url; } }, 3000);
   fr.onload = () => {
+    if (!loaded) say("окно загрузилось");
     loaded = true;
     try {
       const d = fr.contentDocument; if (!d || !d.body) return;
